@@ -10,7 +10,7 @@ def test_city_graph_has_expected_synthetic_scale():
 
 def test_city_is_connected_before_hazards():
     graph,_=build_city()
-    assert len(__import__("networkx").connected_components(graph))==1
+    assert len(list(__import__("networkx").connected_components(graph)))==1
 
 def test_city_generation_is_deterministic():
     g1,f1=build_city(42);g2,f2=build_city(42)
