@@ -71,15 +71,26 @@ metrics[1].metric("Road links remaining",f"{selected['public_graph'].number_of_e
 metrics[2].metric("Simulated road closures",f"{selected_row['road_closures']:,}")
 metrics[3].metric("Hospital access within 15 min",f"{selected_row['hospital_access_pct']:.1f}%")
 
-tabs=st.tabs(["Digital twin","Resilience comparison","Emergency response","Infrastructure inventory","Methodology & exports"])
-with tabs[0]:
+with st.sidebar:
+    st.divider()
+    st.markdown("### COMMAND CENTRE NAVIGATION")
+    page=st.radio("Navigate",["Digital twin","Resilience comparison","Emergency response","Infrastructure inventory","Methodology & exports"],label_visibility="collapsed")
+    st.divider()
+    st.caption("ACTIVE SCENARIO")
+    st.markdown(f"**{STRATEGIES[strategy_key]}**")
+    st.caption(f"Rainfall intensity · {intensity}%")
+    st.caption(f"Simulated incidents · {incident_count}")
+    st.divider()
+    st.markdown("[GitHub repository ↗](https://github.com/trevorsixey-svg/civicshield-nairobi-urban-resilience)")
+
+if page=="Digital twin":
     st.markdown(f"### Scenario: {STRATEGIES[strategy_key]}")
     st.plotly_chart(city_network_figure(graph,facilities,selected["edge_status"]),use_container_width=True)
     st.caption("Schematic coordinates are positioned within an approximate Nairobi geographic extent. Road geometry and facility locations are generated, not sourced from surveyed infrastructure.")
     a,b=st.columns(2)
     a.metric("Largest connected component",f"{selected_row['largest_component_pct']:.1f}%")
     b.metric("Critical facilities reachable within 20 min",f"{selected_row['critical_facilities_reachable_pct']:.1f}%")
-with tabs[1]:
+elif page=="Resilience comparison":
     st.markdown("### Intervention strategy ranking")
     chart=px.bar(comparison,x="strategy_name",y="score",color="strategy_name",text=comparison["score"].map(lambda x:f"{x:.3f}"),title="Transparent weighted resilience score",template="plotly_white")
     chart.update_layout(showlegend=False,paper_bgcolor="white",plot_bgcolor="white",font_color="#17243A")
@@ -87,7 +98,7 @@ with tabs[1]:
     columns=["rank","strategy_name","score","mean_response_min","hospital_access_pct","largest_component_pct","critical_facilities_reachable_pct","road_closures"]
     st.dataframe(comparison[columns].round(2),use_container_width=True,hide_index=True)
     st.caption("Illustrative decision weights: emergency response 45%, hospital accessibility 35%, network connectivity 20%. These are transparent demonstration preferences, not an officially validated policy.")
-with tabs[2]:
+elif page=="Emergency response":
     st.markdown("### Discrete-event emergency dispatch")
     a,b,c=st.columns(3)
     served=dispatch[dispatch["response_min"].notna()]
@@ -100,11 +111,11 @@ with tabs[2]:
         st.plotly_chart(hist,use_container_width=True)
     st.dataframe(dispatch[["incident_id","arrival_min","severity","station","hospital","queue_min","response_min","status"]].round(2),use_container_width=True,hide_index=True)
     st.download_button("Download dispatch simulation CSV",dispatch.to_csv(index=False).encode(),"civicshield_dispatch.csv","text/csv")
-with tabs[3]:
+elif page=="Infrastructure inventory":
     st.markdown("### Synthetic critical infrastructure inventory")
     st.dataframe(facilities[["facility_id","name","type","category","node_id","capacity"]],use_container_width=True,hide_index=True)
     st.caption("Facility names and locations are synthetic placeholders; they do not identify actual service providers.")
-with tabs[4]:
+else:
     st.markdown("### Scenario assumptions and metric definitions")
     st.write("Flood severity is generated from three synthetic spatial zones and the user-selected rainfall intensity. Road links above the closure threshold are removed from the public road graph. Emergency-corridor clearance restores selected primary roads only for emergency routing.")
     st.write("Hospital accessibility is the share of road junctions with a shortest-path travel time of 15 minutes or less to at least one simulated hospital. Network connectivity is the share of nodes in the largest connected component.")
