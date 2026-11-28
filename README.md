@@ -1,57 +1,52 @@
 # CIVICSHIELD — Nairobi Urban Resilience Digital Twin
 
-An interactive, research-oriented urban resilience demonstrator. CIVICSHIELD models a small synthetic Nairobi-inspired road network, introduces configurable disruptions, evaluates critical-facility accessibility, and compares baseline routing with a simple resilience-aware response strategy.
+An interactive, research-oriented urban resilience demonstrator that simulates synthetic road-network disruptions, estimates changes in access to essential facilities, models emergency dispatch with discrete-event simulation, and compares transparent mitigation strategies.
 
-> **Research prototype, not an operational emergency system.** The initial network, facilities, flood zones and incident data are synthetic and geographically illustrative. They are not a verified representation of Nairobi infrastructure. Do not use the outputs for real emergency dispatch, evacuation or public-safety decisions.
+> **Scope and safety:** CIVICSHIELD is a research and educational decision-support prototype. Its initial city network, facilities, hazards and incidents are synthetic and geographically situated within an approximate Nairobi bounding area. They are not surveyed roads, verified facility locations, live flood forecasts or operational emergency guidance. Do not use this prototype for real dispatch, evacuation or public-safety decisions.
 
-## What it demonstrates
+## What the system demonstrates
 
-- Reproducible geospatial network generation with a fixed seed.
-- Road-network modelling with NetworkX and edge-level disruption.
-- Scenario-based flood and road-closure simulation.
-- Shortest-path accessibility analysis for hospitals and response stations.
-- Multi-criteria response prioritisation using travel time, facility criticality and network connectivity.
-- Before/after scenario comparison and resilience indicators.
-- Interactive Streamlit command-centre dashboard with map, metrics and downloadable scenario results.
-- Automated tests, CI, research documentation and sensitivity-analysis foundations.
-
-## Research question
-
-How can graph-based digital-twin simulation and multi-criteria optimisation support the assessment of critical-facility accessibility and urban network resilience under localised infrastructure disruptions?
+- A deterministic, 160-node synthetic urban road graph situated in Nairobi's approximate geographic extent.
+- Synthetic hospitals, emergency stations and critical infrastructure.
+- Spatially defined rainfall/flood scenarios and road-closure modelling.
+- NetworkX shortest-path routing with edge-specific travel-time costs.
+- SimPy discrete-event ambulance dispatch with station capacity and queueing.
+- Comparative strategies: no intervention, targeted drainage and emergency-corridor clearance.
+- Multi-criteria strategy ranking with disclosed weights and component scores.
+- Network connectivity, hospital accessibility, emergency response and service-availability metrics.
+- Interactive Streamlit command-centre dashboard and downloadable scenario results.
+- Unit tests, deterministic scenarios and GitHub Actions CI.
 
 ## Architecture
 
 ```text
-Synthetic Nairobi-inspired spatial network
-                 |
-                 v
-       Road graph + facilities
-                 |
-                 v
-       Scenario / hazard engine
-      (flood depth, road closures)
-                 |
-                 v
-       Disrupted network graph
-                 |
-        +--------+--------+
-        |                 |
-        v                 v
-  Accessibility       Response strategy
-  and connectivity    prioritisation
-        |                 |
-        +--------+--------+
-                 |
-                 v
-       Resilience indicators
-                 |
-                 v
-       Streamlit command centre
+Synthetic Nairobi network + facilities + incidents
+                      |
+                      v
+            Scenario / hazard engine
+          rainfall intensity -> road impact
+                      |
+            +---------+----------+
+            |                    |
+            v                    v
+     NetworkX road graph    Edge hazard status
+            |                    |
+            v                    v
+     Routing / accessibility metrics
+            |
+            v
+     SimPy emergency dispatch simulation
+            |
+            v
+   Strategy evaluation and transparent ranking
+            |
+            v
+   Streamlit digital-twin command centre
 ```
 
-## Technology
+## Technology stack
 
-Python 3.11+, Streamlit, NetworkX, GeoPandas, Shapely, Pandas, NumPy, Plotly, Pytest and GitHub Actions. The initial hosted demonstration uses a lightweight synthetic graph and does not require a paid mapping API or cloud service.
+Python 3.11+, Streamlit, NetworkX, SimPy, NumPy, Pandas and Plotly. The public application is intentionally lightweight and does not require a cloud database, paid API, GPU, Docker or external map tiles.
 
 ## Run locally
 
@@ -61,59 +56,53 @@ cd civicshield-nairobi-urban-resilience
 python -m venv .venv
 ```
 
-Windows PowerShell:
+Activate the environment:
 
 ```powershell
-.venv\\Scripts\\Activate.ps1
-python -m pip install -r requirements-dev.txt
-python -m pytest -q
-streamlit run app.py
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
 ```
 
-macOS / Linux:
+Install and run:
 
 ```bash
-source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
-streamlit run app.py
+ruff check .
+streamlit run dashboard.py
 ```
 
-## Scenario workflow
+## Initial demonstration
 
-1. Select a hazard scenario and severity.
-2. Inspect the synthetic road network and critical facilities.
-3. Apply flood exposure and/or explicit road closures.
-4. Recalculate route accessibility and service coverage.
-5. Compare baseline and disrupted-network indicators.
-6. Export the scenario summary and affected-edge table.
+The application starts with a deterministic synthetic Nairobi-like road grid. Users can adjust simulated rainfall intensity, run alternative response strategies, inspect road closures, review hospital accessibility and compare emergency response distributions. The network and facility coordinates are synthetic and should not be interpreted as actual Nairobi infrastructure.
 
-## Evaluation measures
+## Research question
 
-- Network connectivity retention.
-- Share of critical facilities reachable from at least one response station.
-- Shortest-path travel-time proxy.
-- Change in hospital accessibility.
-- Number of disconnected road segments.
-- Scenario-to-scenario sensitivity under different hazard severities.
+How do spatially targeted mitigation and emergency-corridor interventions affect network connectivity, access to essential facilities and simulated emergency response under controlled urban flood disruptions?
 
-Travel times are modelled proxies based on synthetic edge lengths and assumed speeds. They are not live traffic estimates.
+## Evaluation plan
 
-## Scientific and responsible-use limitations
+Experiments use fixed random seeds and matched incident schedules across strategies. Reported outputs include network connectivity, proportion of road nodes within a travel-time threshold of a hospital, mean and percentile emergency response time, queueing delay, unserved incidents and a transparent weighted strategy score. Sensitivity analysis should vary hazard intensity, incident volume, station capacity and decision weights. Results are simulation outputs, not empirical estimates of real Nairobi conditions.
 
-CIVICSHIELD currently uses a synthetic Nairobi-inspired graph. It does not yet ingest authoritative road, elevation, flood, hospital or emergency-service datasets. Hazard exposure is a simplified scenario assumption, not a hydrological flood model. Routing is graph-based and does not account for live congestion, turn restrictions, emergency driving rules or real dispatch constraints. Results are exploratory and should not be interpreted as validated predictions.
+## Documentation
 
-Future extensions may incorporate appropriately licensed OpenStreetMap road data, elevation rasters, validated flood-depth data, SUMO traffic simulation and calibrated emergency-response assumptions. Every external dataset must be attributed and its licence documented.
+- [Architecture](docs/architecture.md)
+- [Methodology](docs/methodology.md)
+- [Data dictionary](docs/data-dictionary.md)
+- [Research and evaluation protocol](docs/research-protocol.md)
+- [Responsible use and limitations](docs/responsible-use.md)
+- [Deployment guide](docs/deployment.md)
 
-## Repository structure
+## Roadmap
 
-- `civicshield/data.py` — reproducible synthetic network and facility generation.
-- `civicshield/scenarios.py` — disruption and hazard application.
-- `civicshield/analysis.py` — accessibility and resilience metrics.
-- `civicshield/optimisation.py` — response-station assignment and prioritisation.
-- `app.py` — Streamlit command centre.
-- `tests/` — automated validation.
-- `docs/` — architecture, methodology, evaluation and limitations.
+- [x] Lightweight synthetic urban network and scenario foundation
+- [x] Flood disruption and road-closure simulation
+- [x] Emergency dispatch and mitigation comparison
+- [x] Interactive Streamlit command centre
+- [x] Automated tests and CI
+- [ ] Optional OpenStreetMap-derived Nairobi network with attribution and caching
+- [ ] Calibration against verified open hazard and facility datasets
+- [ ] Extended sensitivity experiments and research report
 
 ## License
 
