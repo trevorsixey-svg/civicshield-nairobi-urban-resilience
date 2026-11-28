@@ -1,11 +1,9 @@
 """CIVICSHIELD interactive Nairobi urban resilience command centre."""
 from __future__ import annotations
 import json
-import pandas as pd
 import plotly.express as px
 import streamlit as st
 from src.civicshield.analysis import run_analysis
-from src.civicshield.city import build_city
 from src.civicshield.hazards import STRATEGIES
 from src.civicshield.visuals import city_network_figure
 
