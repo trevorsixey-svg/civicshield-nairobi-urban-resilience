@@ -4,6 +4,12 @@ An interactive, research-oriented urban resilience demonstrator that simulates s
 
 > **Scope and safety:** CIVICSHIELD is a research and educational decision-support prototype. Its initial city network, facilities, hazards and incidents are synthetic and geographically situated within an approximate Nairobi bounding area. They are not surveyed roads, verified facility locations, live flood forecasts or operational emergency guidance. Do not use this prototype for real dispatch, evacuation or public-safety decisions.
 
+## Live Streamlit application
+
+**[Open CIVICSHIELD — Nairobi Urban Resilience Digital Twin](https://civicshield-nairobi-urban-resilience-egjyu9p2qdovkbzmwnj7nq.streamlit.app/)**
+
+The public application runs the synthetic scenario engine and visualises road-network disruption, emergency-response simulations and resilience-strategy comparisons. All initial roads, facilities, hazard zones and incidents are synthetic and illustrative.
+
 ## What the system demonstrates
 
 - A deterministic, 160-node synthetic urban road graph situated in Nairobi's approximate geographic extent.
