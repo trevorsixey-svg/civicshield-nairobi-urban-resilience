@@ -50,9 +50,9 @@ def city_network_figure(graph: nx.Graph, facilities: pd.DataFrame,
                                  line={"color":"#7B4AB5","width":4},marker={"size":5}))
     fig.update_layout(
         title={"text":"Nairobi schematic road network — synthetic geography",
-               "x":0.01,"xanchor":"left","y":1.18,"yanchor":"top"},
-        template="plotly_white",height=660,margin={"l":10,"r":10,"t":125,"b":10},
-        legend={"orientation":"h","yanchor":"bottom","y":1.04,"x":0,
+               "x":0.01,"xanchor":"left","y":0.99,"yanchor":"top"},
+        template="plotly_white",height=660,margin={"l":10,"r":10,"t":145,"b":10},
+        legend={"orientation":"h","yanchor":"bottom","y":0.88,"x":0,
                 "font":{"size":11},"bgcolor":"rgba(255,255,255,0.92)"},
         paper_bgcolor="white",plot_bgcolor="white",
         xaxis={"title":"Longitude (approximate reference coordinates)","scaleanchor":"y","showgrid":True,"gridcolor":"#E8EDF2"},
