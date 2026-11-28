@@ -1,6 +1,7 @@
 [project]
 name = "civicshield-nairobi-urban-resilience"
 version = "1.0.0"
+description = "Synthetic urban digital twin for flood disruption, emergency response and resilience strategy evaluation"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
 
