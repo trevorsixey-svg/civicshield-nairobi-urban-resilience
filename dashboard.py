@@ -19,6 +19,21 @@ st.markdown("""
 .hero{padding:1.8rem 2rem;border-radius:20px;color:#fff;background:linear-gradient(115deg,#12263A,#176F73);margin-bottom:1rem}
 .hero h1{color:#fff!important;font-size:2.55rem}.hero p,.hero div{color:#E1F0F0!important}
 .small-note{font-size:.85rem;color:#52657A}
+
+[data-testid="stSidebar"]{background:#fff;border-right:1px solid #dce6e9}
+[data-testid="stMetric"],[data-testid="stPlotlyChart"],[data-testid="stDataFrame"]{transition:box-shadow .18s ease,border-color .18s ease}
+[data-testid="stMetric"]:hover,[data-testid="stPlotlyChart"]:hover{box-shadow:0 10px 26px rgba(18,38,58,.09);border-color:#b9d2d0}
+.stButton>button,.stDownloadButton>button{min-height:2.55rem;border-radius:10px;font-weight:650;transition:all .16s ease}
+.stButton>button:hover,.stDownloadButton>button:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(18,38,58,.13)}
+[data-testid="stTabs"] [data-baseweb="tab-list"]{gap:7px;border-bottom:1px solid #dce6e9}
+[data-testid="stTabs"] button[role="tab"]{padding:.72rem .9rem;font-weight:650;color:#40566a!important}
+[data-testid="stTabs"] button[role="tab"][aria-selected="true"]{color:#176f73!important}
+.section-kicker{font-size:.69rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#16877f;margin:.3rem 0 .2rem}
+.section-title{font-size:1.4rem;font-weight:760;letter-spacing:-.025em;color:#17243a;margin:0}
+.section-copy{color:#64748b;font-size:.9rem;margin:.2rem 0 1rem}
+@media(max-width:900px){.block-container{padding-left:1rem;padding-right:1rem}.hero{padding:1.5rem}}
+@media(max-width:600px){.block-container{padding-top:.8rem}.hero h1{font-size:1.85rem}.section-title{font-size:1.2rem}[data-testid="stMetric"]{padding:10px}}
+button:focus-visible,input:focus-visible{outline:3px solid rgba(22,135,127,.35)!important;outline-offset:2px}
 </style>
 """,unsafe_allow_html=True)
 
