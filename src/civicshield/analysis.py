@@ -1,6 +1,5 @@
 """Cached analysis orchestration for the Streamlit command centre."""
 from __future__ import annotations
-import networkx as nx
 from src.civicshield.city import build_city
 from src.civicshield.response import generate_incidents
 from src.civicshield.strategy import evaluate_strategies
