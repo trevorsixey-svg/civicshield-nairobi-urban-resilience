@@ -2,6 +2,7 @@
 from __future__ import annotations
 import copy
 import json
+import pandas as pd
 import plotly.express as px
 import plotly.io as pio
 import streamlit as st
@@ -207,6 +208,17 @@ with st.sidebar:
 def cached_analysis(intensity_value, count_value, capacity_value):
     return run_analysis(intensity_value,count_value,capacity_value)
 
+
+@st.cache_data(show_spinner=False)
+def cached_sensitivity(intensities: tuple[int, ...], count: int, ambulance_capacity: int) -> pd.DataFrame:
+    frames = []
+    for intensity_value in intensities:
+        _, _, _, result, _ = run_analysis(intensity_value, count, ambulance_capacity)
+        frame = result.copy()
+        frame["rainfall_intensity_pct"] = intensity_value
+        frames.append(frame)
+    return pd.concat(frames, ignore_index=True)
+
 with st.spinner("Building the synthetic city twin and evaluating matched response scenarios..."):
     graph,facilities,incidents,comparison,details=cached_analysis(intensity,incident_count,ambulance_capacity)
 
@@ -247,7 +259,7 @@ metrics[3].metric("Hospital access within 15 min",f"{selected_row['hospital_acce
 with st.sidebar:
     st.divider()
     st.markdown("### COMMAND CENTRE NAVIGATION")
-    page=st.radio("Navigate",["Digital twin","Resilience comparison","Emergency response","Infrastructure inventory","Methodology & exports"],label_visibility="collapsed")
+    page=st.radio("Navigate",["Digital twin","Resilience comparison","Emergency response","Infrastructure inventory","Methodology & exports","Resilience sensitivity lab"],label_visibility="collapsed")
     st.divider()
     st.caption("ACTIVE SCENARIO")
     st.markdown(f"**{STRATEGIES[strategy_key]}**")
@@ -288,7 +300,7 @@ elif page=="Infrastructure inventory":
     st.markdown("### Synthetic critical infrastructure inventory")
     st.dataframe(facilities[["facility_id","name","type","category","node_id","capacity"]],use_container_width=True,hide_index=True)
     st.caption("Facility names and locations are synthetic placeholders; they do not identify actual service providers.")
-else:
+elif page=="Methodology & exports":
     st.markdown("### Scenario assumptions and metric definitions")
     st.write("Flood severity is generated from three synthetic spatial zones and the user-selected rainfall intensity. Road links above the closure threshold are removed from the public road graph. Emergency-corridor clearance restores selected primary roads only for emergency routing.")
     st.write("Hospital accessibility is the share of road junctions with a shortest-path travel time of 15 minutes or less to at least one simulated hospital. Network connectivity is the share of nodes in the largest connected component.")
@@ -296,5 +308,71 @@ else:
     st.json({"strategy":strategy_key,"rainfall_intensity_pct":intensity,"incident_count":incident_count,"ambulances_per_station":ambulance_capacity,"strategy_weights":{"response":0.45,"hospital_access":0.35,"connectivity":0.20}})
     report={"scenario":{"intensity_pct":intensity,"strategy":strategy_key,"incidents":incident_count,"ambulances_per_station":ambulance_capacity},"strategy_comparison":comparison.to_dict(orient="records"),"resilience_metrics":selected["resilience"]}
     st.download_button("Download scenario summary JSON",json.dumps(report,indent=2,default=str),"civicshield_scenario_summary.json","application/json")
+else:
+    st.markdown("### Urban resilience sensitivity lab")
+    st.caption("Compare intervention strategies across matched synthetic rainfall intensities. The same incident schedule is reused at each intensity to isolate the effect of hazard severity.")
+    controls=st.columns(3)
+    with controls[0]:
+        intensity_range=st.slider("Rainfall intensity range (%)",10,100,(20,100),step=5)
+    with controls[1]:
+        intensity_step=st.select_slider("Intensity interval",options=[10,20,25,30,40],value=20)
+    with controls[2]:
+        sweep_incidents=st.slider("Incidents per scenario",5,50,18,step=1)
+    sweep_capacity=st.slider("Ambulances per station",1,4,2,step=1)
+    intensities=list(range(intensity_range[0],intensity_range[1]+1,intensity_step))
+    if intensities[-1]!=intensity_range[1]:
+        intensities.append(intensity_range[1])
+    with st.spinner(f"Evaluating {len(intensities)} hazard levels across all intervention strategies..."):
+        sweep=cached_sensitivity(tuple(intensities),sweep_incidents,sweep_capacity)
+
+    robustness=sweep.groupby("strategy_name").agg(
+        mean_score=("score","mean"),
+        worst_case_score=("score","min"),
+        mean_response=("mean_response_min","mean"),
+        mean_hospital_access=("hospital_access_pct","mean"),
+        total_unreachable=("incidents_unreachable","sum"),
+    ).reset_index().sort_values("mean_score",ascending=False)
+    best=robustness.iloc[0]
+    summary_metrics=st.columns(4)
+    summary_metrics[0].metric("Hazard levels tested",len(intensities))
+    summary_metrics[1].metric("Strategy configurations",len(sweep))
+    summary_metrics[2].metric("Most robust strategy",best["strategy_name"])
+    summary_metrics[3].metric("Best mean resilience score",f"{best['mean_score']:.3f}")
+
+    left,right=st.columns(2)
+    with left:
+        score_chart=px.line(
+            sweep,x="rainfall_intensity_pct",y="score",color="strategy_name",markers=True,
+            title="Composite resilience score under rising flood intensity",
+            labels={"rainfall_intensity_pct":"Synthetic rainfall intensity (%)","score":"Resilience score","strategy_name":"Intervention"},
+        )
+        st.plotly_chart(score_chart,use_container_width=True)
+    with right:
+        response_chart=px.line(
+            sweep,x="rainfall_intensity_pct",y="mean_response_min",color="strategy_name",markers=True,
+            title="Emergency response time under rising flood intensity",
+            labels={"rainfall_intensity_pct":"Synthetic rainfall intensity (%)","mean_response_min":"Mean response (minutes)","strategy_name":"Intervention"},
+        )
+        st.plotly_chart(response_chart,use_container_width=True)
+
+    pivot=sweep.pivot(index="strategy_name",columns="rainfall_intensity_pct",values="score")
+    heatmap=px.imshow(
+        pivot,text_auto=".2f",aspect="auto",color_continuous_scale="Tealgrn",
+        title="Resilience score matrix · intervention × hazard level",
+        labels={"x":"Rainfall intensity (%)","y":"Intervention","color":"Score"},
+    )
+    st.plotly_chart(heatmap,use_container_width=True)
+    st.markdown("### Robustness ranking across the tested range")
+    st.dataframe(robustness.round(3),use_container_width=True,hide_index=True)
+    st.download_button(
+        "Download full sensitivity experiment (CSV)",
+        sweep.to_csv(index=False).encode("utf-8"),
+        "civicshield_resilience_sensitivity.csv",
+        "text/csv",
+    )
+    st.warning(
+        "These are matched synthetic scenario experiments on a schematic road graph. "
+        "Results are planning-support signals, not validated forecasts of real Nairobi flood impacts or guaranteed intervention effects."
+    )
 st.markdown("---")
 st.caption("CIVICSHIELD v1.0.0 · Synthetic research demonstrator · No paid cloud services or external map tiles required")

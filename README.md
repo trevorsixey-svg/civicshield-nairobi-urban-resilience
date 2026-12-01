@@ -19,6 +19,7 @@ The public application runs the synthetic scenario engine and visualises road-ne
 - SimPy discrete-event ambulance dispatch with station capacity and queueing.
 - Comparative strategies: no intervention, targeted drainage and emergency-corridor clearance.
 - Multi-criteria strategy ranking with disclosed weights and component scores.
+- Matched rainfall-intensity sensitivity experiments with composite resilience, hospital access, emergency response and worst-case strategy robustness analysis.
 - Network connectivity, hospital accessibility, emergency response and service-availability metrics.
 - Interactive Streamlit command-centre dashboard and downloadable scenario results.
 - Unit tests, deterministic scenarios and GitHub Actions CI.
