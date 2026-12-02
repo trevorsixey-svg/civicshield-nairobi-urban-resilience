@@ -290,7 +290,7 @@ background:rgba(255,255,255,.96);border:1px solid #d9e4ef;border-radius:13px;
 padding:10px 12px;box-shadow:0 6px 22px rgba(20,45,70,.15);color:#20364d}
 .panel strong{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#123b70}
 .panel span{display:block;margin-top:4px;font-size:11px;line-height:1.4;color:#53657a}
-.controls{position:absolute;z-index:5;right:14px;top:14px;display:flex;flex-direction:column;gap:7px}
+.controls{position:absolute;z-index:5;right:14px;top:76px;display:flex;flex-direction:column;gap:7px}
 .controls button{border:1px solid #d4e0eb;border-radius:9px;background:#fff;color:#183b60;
 padding:9px 11px;font-size:12px;font-weight:700;box-shadow:0 4px 13px rgba(20,45,70,.12);cursor:pointer}
 .controls button:hover{background:#edf5ff}
@@ -305,7 +305,7 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
 .maplibregl-ctrl-attrib{font-size:10px}
 .maptoolkit-logo{position:absolute;left:14px;top:82px;z-index:6;display:block;height:24px}
 .maptoolkit-logo img{height:24px;width:auto;display:block}
-@media(max-width:600px){.panel{top:8px;left:8px;padding:8px}.controls{top:8px;right:8px}.controls button{padding:8px;font-size:11px}.legend{left:8px;bottom:26px}.maptoolkit-logo{left:8px;top:76px}}
+@media(max-width:600px){.panel{top:8px;left:8px;padding:8px}.controls{top:72px;right:8px}.controls button{padding:8px;font-size:11px}.legend{left:8px;bottom:26px}.maptoolkit-logo{left:8px;top:76px}}
 </style>
 </head>
 <body>
