@@ -280,7 +280,7 @@ def city_network_3d_html(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link href="https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.css" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.css" rel="stylesheet">
 <style>
 html,body,#map{width:100%;height:100%;margin:0;padding:0;overflow:hidden}
 body{font-family:Inter,Arial,sans-serif;background:#eaf0f5}
