@@ -40,3 +40,28 @@ def test_2d_fallback_remains_available():
     figure = city_network_figure(graph, facilities, pd.DataFrame(status))
 
     assert len(figure.data) >= 4
+
+def test_3d_map_includes_interactive_overlay_controls():
+    graph, facilities = build_city()
+    _, status = build_disrupted_graph(graph, 0.75)
+    html = city_network_3d_html(graph, facilities, pd.DataFrame(status), intensity_pct=75)
+
+    assert 'id="roads"' in html
+    assert 'id="flood"' in html
+    assert 'id="facilities"' in html
+    assert 'id="route"' in html
+    assert "civicshield-demo-route" in html
+
+
+def test_3d_map_renders_supplied_model_response_route():
+    graph, facilities = build_city()
+    _, status = build_disrupted_graph(graph, 0.25)
+    route = [0, 1, 2, 3]
+    html = city_network_3d_html(
+        graph, facilities, pd.DataFrame(status), intensity_pct=25, route=route
+    )
+
+    assert '"label":"Illustrative model response route"' in html
+    assert '"coordinates":[[36.' in html
+    assert "#7b3fe4" in html
+
