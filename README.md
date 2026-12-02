@@ -11,11 +11,11 @@ An interactive, research-oriented urban resilience demonstrator that simulates s
 
 **[Open the CIVICSHIELD — Nairobi Urban Resilience Digital Twin public Streamlit application](https://civicshield-nairobi-urban-resilience-egjyu9p2qdovkbzmwnj7nq.streamlit.app/)**
 
-The public application runs the synthetic scenario engine and visualises road-network disruption, emergency-response simulations and resilience-strategy comparisons. All initial roads, facilities, hazard zones and incidents are synthetic and illustrative.
+The public application now combines an OpenStreetMap-derived Nairobi basemap with Maptoolkit's open Street 3D style and Copernicus DEM terrain. The 3D map displays real mapped streets and building features as geographic context, while the CIVICSHIELD model roads, facilities, flood influence zones and incidents remain synthetic overlays. A 2D schematic view is retained as a fallback.
 
 ## What the system demonstrates
 
-- A deterministic, 160-node synthetic urban road graph situated in Nairobi's approximate geographic extent.
+- An OpenStreetMap-derived Nairobi basemap with 3D building rendering and Copernicus DEM terrain relief, served through Maptoolkit's open map tiles.\n- A deterministic, 160-node synthetic urban road graph situated in Nairobi's approximate geographic extent, shown separately as a dashed simulation overlay.
 - Synthetic hospitals, emergency stations and critical infrastructure.
 - Spatially defined rainfall/flood scenarios and road-closure modelling.
 - NetworkX shortest-path routing with edge-specific travel-time costs.
@@ -56,7 +56,7 @@ Synthetic Nairobi network + facilities + incidents
 
 ## Technology stack
 
-Python 3.11+, Streamlit, NetworkX, SimPy, NumPy, Pandas and Plotly. The public application is intentionally lightweight and does not require a cloud database, paid API, GPU, Docker or external map tiles.
+Python 3.11+, Streamlit, NetworkX, SimPy, NumPy, Pandas, Plotly and MapLibre GL JS. The 3D map uses Maptoolkit's public open map tiles and OpenStreetMap-derived data without a Google Maps key. Map tiles are loaded in the browser; the simulation engine remains local to the app. The public tile service has no SLA, so the map is contextual visualisation only and must not be used for operational emergency dispatch or life-safety decisions.
 
 ## Run locally
 
@@ -110,7 +110,7 @@ Experiments use fixed random seeds and matched incident schedules across strateg
 - [x] Emergency dispatch and mitigation comparison
 - [x] Interactive Streamlit command centre
 - [x] Automated tests and CI
-- [ ] Optional OpenStreetMap-derived Nairobi network with attribution and caching
+- [ ] Replace the synthetic simulation graph with a separately validated, cached OpenStreetMap-derived road network, preserving the distinction between mapped roads and simulated hazard assumptions
 - [ ] Calibration against verified open hazard and facility datasets
 - [ ] Extended sensitivity experiments and research report
 
