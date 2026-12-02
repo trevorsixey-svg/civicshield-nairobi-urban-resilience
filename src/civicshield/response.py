@@ -46,6 +46,16 @@ def simulate_dispatch(graph: nx.Graph, facilities: pd.DataFrame, incidents: list
     }
     hospital_nodes = [int(row.node_id) for row in hospital_rows]
     reverse_graph = graph.reverse(copy=False) if graph.is_directed() else graph
+    station_return_distances = (
+        {
+            row.facility_id: nx.single_source_dijkstra_path_length(
+                reverse_graph, int(row.node_id), weight="travel_min"
+            )
+            for row in station_rows
+        }
+        if graph.is_directed()
+        else station_distances
+    )
     hospital_distances, hospital_paths = nx.multi_source_dijkstra(
         reverse_graph, hospital_nodes, weight="travel_min"
     )
@@ -89,7 +99,7 @@ def simulate_dispatch(graph: nx.Graph, facilities: pd.DataFrame, incidents: list
                 status, hospital_name = "served", hospital.name
             else:
                 yield env.timeout(12.0)
-                return_time = station_distances[station.facility_id].get(
+                return_time = station_return_distances[station.facility_id].get(
                     incident["node_id"]
                 )
                 if return_time is not None:
