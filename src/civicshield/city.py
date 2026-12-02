@@ -10,7 +10,7 @@ import pandas as pd
 
 CITY_CENTRE = (-1.286389, 36.817223)  # Nairobi CBD reference
 # A bounded central-Nairobi study area keeps public Overpass requests modest.
-# Compact central-Nairobi operating extent (about 4.4 km north-south).
+# Compact central-Nairobi operating extent (about 5.5 km north-south).
 # A smaller first request reduces cold-start time and public Overpass load.
 CITY_BOUNDS = {
     "north": -1.261389,
