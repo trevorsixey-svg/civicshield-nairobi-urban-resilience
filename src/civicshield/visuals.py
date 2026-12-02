@@ -317,6 +317,12 @@ padding:10px 12px;box-shadow:0 6px 22px rgba(20,45,70,.15);color:#20364d}
 .controls button{border:1px solid #d4e0eb;border-radius:9px;background:#fff;color:#183b60;
 padding:9px 11px;font-size:12px;font-weight:700;box-shadow:0 4px 13px rgba(20,45,70,.12);cursor:pointer}
 .controls button:hover{background:#edf5ff}
+.control-heading{font-size:9px;font-weight:800;letter-spacing:.14em;color:#72849a;padding:5px 3px 0}
+.timeline-control{background:rgba(255,255,255,.97);border:1px solid #d4e0eb;border-radius:10px;padding:9px 10px;box-shadow:0 4px 13px rgba(20,45,70,.10)}
+.timeline-control label{display:flex;justify-content:space-between;gap:8px;font-size:10px;font-weight:700;color:#28445f}
+.timeline-control input{width:100%;accent-color:#2878d0;margin:8px 0}
+.timeline-control button{width:100%;background:#eaf3ff;color:#174b7c;border:1px solid #d4e4f6;border-radius:7px;padding:7px;font-size:10px;font-weight:800}
+
 .controls button:focus-visible{outline:3px solid rgba(40,120,208,.35);outline-offset:2px}
 .controls{max-height:calc(100% - 115px);overflow-y:auto;padding:2px}
 @media(max-width:600px){.controls{max-height:calc(100% - 130px);width:142px}.controls button{white-space:normal}}
@@ -342,12 +348,19 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
   <span id="map-status" style="font-size:10px;color:#167d63">Connecting to open map tiles…</span>
 </div>
 <div class="controls">
+  <div class="control-heading">MAP LAYERS</div>
   <button id="terrain">Terrain: ON</button>
-  <button id="buildings">Buildings: ON</button>
+  <button id="buildings">3D buildings: ON</button>
   <button id="roads">Model roads: ON</button>
   <button id="flood">Flood zones: ON</button>
   <button id="facilities">Facilities: ON</button>
   <button id="route">Response route: ON</button>
+  <div class="control-heading">SCENARIO TIMELINE</div>
+  <div class="timeline-control">
+    <label for="flood-time">Flood progression <span id="flood-time-value">75%</span></label>
+    <input id="flood-time" type="range" min="0" max="100" value="75" step="5">
+    <button id="flood-play">▶ Play progression</button>
+  </div>
   <button id="reset">Reset camera</button>
 </div>
 <div class="attribution">
@@ -359,6 +372,7 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
   <div class="legend-row"><span class="line"></span> Synthetic model road network</div>
   <div class="legend-row"><span class="dot" style="background:#7b3fe4"></span> Illustrative response route</div>
   <div class="legend-row"><span class="dot" style="background:#d94f45"></span> Simulated closed road</div>
+  <div class="legend-row"><span class="dot" style="background:#269dd5"></span> Simulated flood volume</div>
   <div class="legend-row"><span class="dot" style="background:#c0392b"></span> Synthetic hospital</div>
   <div class="legend-row"><span class="dot" style="background:#167d83"></span> Synthetic emergency station</div>
   <div class="legend-row"><span class="dot" style="background:#d18b24"></span> Synthetic critical facility</div>
@@ -429,12 +443,22 @@ map.on('load',()=>{
     });
   }
 
+  // Layered 3D flood-water volumes are illustrative scenario effects, not measured depths.
   map.addLayer({
-    id:'civicshield-flood-zones',type:'fill',source:'civicshield-synthetic-flood',
+    id:'civicshield-flood-zones',type:'fill-extrusion',source:'civicshield-synthetic-flood',
     paint:{
-      'fill-color':['interpolate',['linear'],['get','severity'],0,'#f5c46b',0.5,'#ef8b49',1,'#d94f45'],
-      'fill-opacity':0.19,
-      'fill-outline-color':'#d47b45'
+      'fill-extrusion-color':['interpolate',['linear'],['get','severity'],0,'#9bdcf3',0.5,'#269dd5',1,'#075985'],
+      'fill-extrusion-height':['+',0.4,['*',['get','severity'],3.6]],
+      'fill-extrusion-base':0.05,
+      'fill-extrusion-opacity':0.32
+    }
+  },before);
+  map.addLayer({
+    id:'civicshield-flood-surface',type:'fill',source:'civicshield-synthetic-flood',
+    paint:{
+      'fill-color':['interpolate',['linear'],['get','severity'],0,'#9bdcf3',0.5,'#269dd5',1,'#075985'],
+      'fill-opacity':0.20,
+      'fill-outline-color':'#087eae'
     }
   },before);
 
@@ -529,6 +553,41 @@ document.getElementById('buildings').addEventListener('click',()=>{
   buildingLayerIds.forEach(id=>map.setLayoutProperty(id,'visibility',buildingsOn?'visible':'none'));
   document.getElementById('buildings').textContent = 'Buildings: ' + (buildingsOn ? 'ON' : 'OFF');
 });
+let floodProgress = 75;
+let floodTimer = null;
+const floodSlider = document.getElementById('flood-time');
+const floodValue = document.getElementById('flood-time-value');
+const floodPlay = document.getElementById('flood-play');
+function updateFloodProgress(value){
+  floodProgress = Math.max(0,Math.min(100,Number(value)));
+  const fraction = floodProgress / 100;
+  if(map.getLayer('civicshield-flood-zones')){
+    map.setPaintProperty('civicshield-flood-zones','fill-extrusion-height',0.15 + fraction * 3.85);
+    map.setPaintProperty('civicshield-flood-zones','fill-extrusion-opacity',0.08 + fraction * 0.34);
+    map.setPaintProperty('civicshield-flood-surface','fill-opacity',0.04 + fraction * 0.24);
+  }
+  floodValue.textContent = Math.round(floodProgress) + '%';
+  floodSlider.value = Math.round(floodProgress);
+}
+floodSlider.addEventListener('input',event=>updateFloodProgress(event.target.value));
+floodPlay.addEventListener('click',()=>{
+  if(floodTimer){
+    clearInterval(floodTimer);
+    floodTimer=null;
+    floodPlay.textContent='▶ Play progression';
+    return;
+  }
+  if(floodProgress>=100) updateFloodProgress(0);
+  floodPlay.textContent='Ⅱ Pause progression';
+  floodTimer=setInterval(()=>{
+    updateFloodProgress(floodProgress+2);
+    if(floodProgress>=100){
+      clearInterval(floodTimer);
+      floodTimer=null;
+      floodPlay.textContent='↻ Replay progression';
+    }
+  },180);
+});
 document.getElementById('reset').addEventListener('click',()=>{
   map.fitBounds(bounds,{padding:{top:95,bottom:115,left:55,right:65},maxZoom:15.2,duration:700});
   map.setPitch(68);
@@ -547,7 +606,7 @@ document.getElementById('roads').addEventListener('click',()=>{
 });
 document.getElementById('flood').addEventListener('click',()=>{
   floodOn=!floodOn;
-  setLayerVisibility(['civicshield-flood-zones'],floodOn);
+  setLayerVisibility(['civicshield-flood-zones','civicshield-flood-surface'],floodOn);
   document.getElementById('flood').textContent='Flood zones: '+(floodOn?'ON':'OFF');
 });
 document.getElementById('facilities').addEventListener('click',()=>{
