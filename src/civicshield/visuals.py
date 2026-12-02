@@ -280,7 +280,7 @@ def city_network_3d_html(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.css" rel="stylesheet">
 <style>
 html,body,#map{width:100%;height:100%;margin:0;padding:0;overflow:hidden}
 body{font-family:Inter,Arial,sans-serif;background:#eaf0f5}
@@ -305,14 +305,14 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
 .maplibregl-ctrl-attrib{font-size:10px}
 .maptoolkit-logo{position:absolute;left:14px;top:82px;z-index:6;display:block;height:24px}
 .maptoolkit-logo img{height:24px;width:auto;display:block}
-@media(max-width:600px){.panel{top:8px;left:8px;padding:8px}.controls{top:72px;right:8px}.controls button{padding:8px;font-size:11px}.legend{left:8px;bottom:26px}.maptoolkit-logo{left:8px;top:76px}}
+@media(max-width:600px){.panel{top:8px;left:8px;padding:8px}.controls{top:72px;right:8px}.controls button{padding:8px;font-size:11px}.legend{left:8px;bottom:26px}}
 </style>
 </head>
 <body>
 <div id="map"></div>
 <div class="panel">
   <strong>CIVICSHIELD · 3D urban twin</strong>
-  <span>OpenStreetMap streets · Copernicus DEM terrain · synthetic scenario overlays</span>
+  <span>OpenFreeMap / OpenStreetMap streets · 3D buildings · AWS terrain · synthetic overlays</span>
 </div>
 <div class="controls">
   <button id="terrain">Terrain: ON</button>
@@ -327,17 +327,14 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
   <div class="legend-row"><span class="dot" style="background:#d18b24"></span> Synthetic critical facility</div>
   <div class="disclaimer">Flood influence zones, model roads and facilities are synthetic research overlays, not verified flood extents or operational infrastructure.</div>
 </div>
-<a class="maptoolkit-logo" href="https://www.maptoolkit.org/" target="_blank" rel="noopener" aria-label="Maptoolkit">
-  <img src="https://www.maptoolkit.org/assets/maptoolkit-attribution.png" alt="Maptoolkit">
-</a>
-<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.js"></script>
 <script>
 const roads = __ROAD_DATA__;
 const facilities = __FACILITY_DATA__;
 const floodZones = __FLOOD_DATA__;
 const centre = [__CENTRE_LON__, __CENTRE_LAT__];
 const bounds = [[__MIN_LON__, __MIN_LAT__],[__MAX_LON__, __MAX_LAT__]];
-const styleUrl = 'https://styles.maptoolkit.org/street-3d.json';
+const styleUrl = 'https://tiles.openfreemap.org/styles/liberty';
 const map = new maplibregl.Map({
   container:'map',
   style:styleUrl,
@@ -358,6 +355,17 @@ function firstSymbolLayer(){
   return layer ? layer.id : undefined;
 }
 map.on('load',()=>{
+  // Open Terrarium DEM tiles provide global elevation without a proprietary key.
+  map.addSource('civicshield-terrain-dem',{
+    type:'raster-dem',
+    tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+    tileSize:256,
+    maxzoom:15,
+    encoding:'terrarium',
+    attribution:'Terrain: Mapzen / AWS Terrain Tiles'
+  });
+  if(terrainOn) map.setTerrain({source:'civicshield-terrain-dem',exaggeration:1.25});
+
   map.addSource('civicshield-synthetic-roads',{type:'geojson',data:roads});
   map.addSource('civicshield-synthetic-facilities',{type:'geojson',data:facilities});
   map.addSource('civicshield-synthetic-flood',{type:'geojson',data:floodZones});
@@ -408,15 +416,33 @@ map.on('load',()=>{
     paint:{'text-color':'#20364d','text-halo-color':'#ffffff','text-halo-width':1.5}
   });
 
+  // Liberty includes OSM-derived 3D building extrusions; add a fallback only if absent.
   buildingLayerIds = map.getStyle().layers
     .filter(layer => layer.type === 'fill-extrusion')
     .map(layer => layer.id);
+  if(buildingLayerIds.length===0 && map.getSource('openmaptiles')){
+    const labelLayer = firstSymbolLayer();
+    map.addLayer({
+      id:'civicshield-osm-buildings-3d',
+      type:'fill-extrusion',
+      source:'openmaptiles',
+      'source-layer':'building',
+      minzoom:14,
+      paint:{
+        'fill-extrusion-color':'#d8d4cc',
+        'fill-extrusion-height':['coalesce',['get','render_height'],['get','height'],8],
+        'fill-extrusion-base':['coalesce',['get','render_min_height'],['get','min_height'],0],
+        'fill-extrusion-opacity':0.88
+      }
+    },labelLayer);
+    buildingLayerIds=['civicshield-osm-buildings-3d'];
+  }
   map.fitBounds(bounds,{padding:{top:95,bottom:115,left:55,right:65},maxZoom:15.2,duration:900});
 });
 
 document.getElementById('terrain').addEventListener('click',()=>{
   terrainOn = !terrainOn;
-  map.setTerrain(terrainOn ? {source:'rgb-tiles',exaggeration:1} : null);
+  map.setTerrain(terrainOn ? {source:'civicshield-terrain-dem',exaggeration:1.25} : null);
   document.getElementById('terrain').textContent = 'Terrain: ' + (terrainOn ? 'ON' : 'OFF');
 });
 document.getElementById('buildings').addEventListener('click',()=>{
