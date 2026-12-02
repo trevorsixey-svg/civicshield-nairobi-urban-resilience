@@ -670,7 +670,7 @@ let roadsOn=true, floodOn=true, facilitiesOn=true, routeOn=true;
 document.getElementById('roads').addEventListener('click',()=>{
   roadsOn=!roadsOn;
   setLayerVisibility(['civicshield-model-roads-open-casing','civicshield-model-roads-open','civicshield-model-roads-emergency','civicshield-model-roads-closed'],roadsOn);
-  document.getElementById('roads').textContent='Model roads: '+(roadsOn?'ON':'OFF');
+  document.getElementById('roads').textContent='Road network: '+(roadsOn?'ON':'OFF');
 });
 document.getElementById('flood').addEventListener('click',()=>{
   floodOn=!floodOn;
