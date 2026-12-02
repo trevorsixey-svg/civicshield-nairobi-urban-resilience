@@ -122,7 +122,11 @@ def city_network_figure(
         )
     fig.update_layout(
         title={
-            "text": "Nairobi schematic road network — synthetic geography",
+            "text": (
+                "Nairobi OpenStreetMap road network"
+                if graph.graph.get("network_source") == "openstreetmap"
+                else "Nairobi schematic road network — synthetic fallback"
+            ),
             "x": 0.01,
             "xanchor": "left",
             "y": 0.99,
@@ -272,11 +276,33 @@ def city_network_3d_html(
 
     route_coordinates = []
     if route:
-        route_coordinates = [
-            [float(graph.nodes[node]["lon"]), float(graph.nodes[node]["lat"])]
-            for node in route
-            if node in graph
-        ]
+        for index, node in enumerate(route):
+            if node not in graph:
+                continue
+            if index == 0:
+                route_coordinates.append([
+                    float(graph.nodes[node]["lon"]),
+                    float(graph.nodes[node]["lat"]),
+                ])
+                continue
+            previous = route[index - 1]
+            if previous not in graph or not graph.has_edge(previous, node):
+                continue
+            edge_geometry = graph.edges[previous, node].get("geometry")
+            if edge_geometry and len(edge_geometry) >= 2:
+                segment = [[float(x), float(y)] for x, y in edge_geometry]
+                start = [float(graph.nodes[previous]["lon"]), float(graph.nodes[previous]["lat"])]
+                end = [float(graph.nodes[node]["lon"]), float(graph.nodes[node]["lat"])]
+                if math.hypot(segment[0][0] - start[0], segment[0][1] - start[1]) > math.hypot(
+                    segment[-1][0] - start[0], segment[-1][1] - start[1]
+                ):
+                    segment.reverse()
+                route_coordinates.extend(segment[1:])
+            else:
+                route_coordinates.append([
+                    float(graph.nodes[node]["lon"]),
+                    float(graph.nodes[node]["lat"]),
+                ])
     route_geojson = {
         "type": "FeatureCollection",
         "features": (
@@ -454,7 +480,7 @@ map.on('load',()=>{
   });
   if(terrainOn) map.setTerrain({source:'civicshield-terrain-dem',exaggeration:1.25});
 
-  map.addSource('civicshield-synthetic-roads',{type:'geojson',data:roads});
+  map.addSource('civicshield-road-network',{type:'geojson',data:roads});
   map.addSource('civicshield-synthetic-facilities',{type:'geojson',data:facilities});
   map.addSource('civicshield-synthetic-flood',{type:'geojson',data:floodZones});
   map.addSource('civicshield-demo-route',{type:'geojson',data:routeData});
@@ -501,7 +527,7 @@ map.on('load',()=>{
   },before);
 
   map.addLayer({
-    id:'civicshield-model-roads-open-casing',type:'line',source:'civicshield-synthetic-roads',
+    id:'civicshield-model-roads-open-casing',type:'line',source:'civicshield-road-network',
     filter:['all',['==',['get','closed'],false],['==',['get','emergency_access'],false]],
     layout:{'line-cap':'round','line-join':'round'},
     paint:{
@@ -511,7 +537,7 @@ map.on('load',()=>{
     }
   },before);
   map.addLayer({
-    id:'civicshield-model-roads-open',type:'line',source:'civicshield-synthetic-roads',
+    id:'civicshield-model-roads-open',type:'line',source:'civicshield-road-network',
     filter:['all',['==',['get','closed'],false],['==',['get','emergency_access'],false]],
     layout:{'line-cap':'round','line-join':'round'},
     paint:{
@@ -522,13 +548,13 @@ map.on('load',()=>{
   },before);
 
   map.addLayer({
-    id:'civicshield-model-roads-emergency',type:'line',source:'civicshield-synthetic-roads',
+    id:'civicshield-model-roads-emergency',type:'line',source:'civicshield-road-network',
     filter:['==',['get','emergency_access'],true],
     paint:{'line-color':'#8b5cf6','line-width':4,'line-opacity':0.98}
   },before);
 
   map.addLayer({
-    id:'civicshield-model-roads-closed',type:'line',source:'civicshield-synthetic-roads',
+    id:'civicshield-model-roads-closed',type:'line',source:'civicshield-road-network',
     filter:['==',['get','closed'],true],
     paint:{'line-color':'#d94f45','line-width':4,'line-opacity':0.98,'line-dasharray':[1.2,0.8]}
   },before);
