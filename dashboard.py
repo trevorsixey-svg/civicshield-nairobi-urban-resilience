@@ -890,4 +890,4 @@ else:
         "Results are planning-support signals, not validated forecasts of real Nairobi flood impacts or guaranteed intervention effects."
     )
 st.markdown("---")
-st.caption("CIVICSHIELD v1.3.0 · OpenStreetMap road-network digital twin · Illustrative resilience simulation")
+st.caption("CIVICSHIELD v1.4.0 · Direction-aware OpenStreetMap digital twin · Illustrative resilience simulation")
