@@ -65,3 +65,15 @@ def test_3d_map_renders_supplied_model_response_route():
     assert '"coordinates":[[36.' in html
     assert "#7b3fe4" in html
 
+def test_3d_map_has_flood_depth_volume_and_timeline_controls():
+    graph, facilities = build_city()
+    _, status = build_disrupted_graph(graph, 0.75)
+    html = city_network_3d_html(graph, facilities, pd.DataFrame(status), intensity_pct=75)
+
+    assert "fill-extrusion-height" in html
+    assert "civicshield-flood-surface" in html
+    assert 'id="flood-time"' in html
+    assert 'id="flood-play"' in html
+    assert "updateFloodProgress" in html
+    assert "Pause progression" in html
+
