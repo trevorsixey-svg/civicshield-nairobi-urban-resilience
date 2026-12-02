@@ -11,7 +11,8 @@ def test_3d_map_contains_open_map_basemap_and_clear_attribution():
     html = city_network_3d_html(graph, facilities, pd.DataFrame(status), intensity_pct=75)
 
     assert "styles.maptoolkit.org/street-3d.json" in html
-    assert "© OpenStreetMap contributors" in html
+    assert "maptoolkit-attribution.png" in html
+    assert "attributionControl:{compact:false}" in html
     assert "Copernicus DEM" in html
     assert "synthetic" in html.lower()
     assert "civicshield-synthetic-roads" in html
