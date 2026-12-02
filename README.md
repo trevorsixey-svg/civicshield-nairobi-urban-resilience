@@ -34,7 +34,7 @@ The public application combines an OpenStreetMap-derived central-Nairobi driving
 ## Architecture
 
 ```text
-Synthetic Nairobi network + facilities + incidents
+OpenStreetMap Nairobi road graph + illustrative facilities + incidents
                       |
                       v
             Scenario / hazard engine
