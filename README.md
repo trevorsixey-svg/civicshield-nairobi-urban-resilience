@@ -27,6 +27,7 @@ The public application now combines an OpenStreetMap-derived Nairobi basemap wit
 - Matched rainfall-intensity sensitivity experiments with composite resilience, hospital access, emergency response and worst-case strategy robustness analysis.
 - Network connectivity, hospital accessibility, emergency response and service-availability metrics.
 - Interactive Streamlit command-centre dashboard and downloadable scenario results.
+- MapLibre 3D city view with adjustable camera, terrain and building visibility, independent flood/road/facility overlay controls, and a modelled station-to-incident-to-hospital route for a served synthetic dispatch.
 - Unit tests, deterministic scenarios and GitHub Actions CI.
 
 ## Architecture
@@ -112,6 +113,7 @@ Experiments use fixed random seeds and matched incident schedules across strateg
 - [x] Emergency dispatch and mitigation comparison
 - [x] Interactive Streamlit command centre
 - [x] Automated tests and CI
+- [x] Interactive 3D basemap with OpenStreetMap context, terrain, 3D buildings, flood overlays and response-route visualisation
 - [ ] Replace the synthetic simulation graph with a separately validated, cached OpenStreetMap-derived road network, preserving the distinction between mapped roads and simulated hazard assumptions
 - [ ] Calibration against verified open hazard and facility datasets
 - [ ] Extended sensitivity experiments and research report
