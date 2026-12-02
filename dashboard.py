@@ -777,10 +777,16 @@ if page=="Digital twin":
             city_network_figure(graph, facilities, selected["edge_status"]),
             use_container_width=True,
         )
-        st.caption(
-            "Legacy 2D schematic view. Road geometry and facility locations are synthetic, "
-            "not surveyed infrastructure."
-        )
+        if graph.graph.get("network_source") == "openstreetmap":
+            st.caption(
+                "OpenStreetMap-derived Nairobi driving network with mapped road curvature. "
+                "Facility markers remain illustrative placeholders."
+            )
+        else:
+            st.caption(
+                "Synthetic 2D fallback network. This is used only when OpenStreetMap roads "
+                "cannot be downloaded."
+            )
     a,b=st.columns(2)
     a.metric("Largest connected component",f"{selected_row['largest_component_pct']:.1f}%")
     b.metric("Critical facilities reachable within 20 min",f"{selected_row['critical_facilities_reachable_pct']:.1f}%")
