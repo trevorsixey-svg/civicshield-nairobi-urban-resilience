@@ -419,6 +419,16 @@ map.on('load',()=>{
   map.addSource('civicshield-demo-route',{type:'geojson',data:routeData});
   const before = firstSymbolLayer();
 
+  // Soft directional lighting improves the depth of extruded building faces.
+  if (typeof map.setLight === 'function') {
+    map.setLight({
+      anchor:'viewport',
+      color:'#ffffff',
+      intensity:0.48,
+      position:[1.15,215,32]
+    });
+  }
+
   map.addLayer({
     id:'civicshield-flood-zones',type:'fill',source:'civicshield-synthetic-flood',
     paint:{
@@ -487,16 +497,26 @@ map.on('load',()=>{
       source:'openmaptiles',
       'source-layer':'building',
       minzoom:14,
+      filter:['!=',['get','hide_3d'],true],
       paint:{
-        'fill-extrusion-color':'#d8d4cc',
-        'fill-extrusion-height':['coalesce',['get','render_height'],['get','height'],8],
+        'fill-extrusion-color':[
+          'interpolate',['linear'],['coalesce',['get','render_height'],8],
+          0,'#e8e5df',30,'#c5cdd6',100,'#8798ad'
+        ],
+        'fill-extrusion-height':[
+          'interpolate',['linear'],['zoom'],14,0,14.6,['coalesce',['get','render_height'],['get','height'],8]
+        ],
         'fill-extrusion-base':['coalesce',['get','render_min_height'],['get','min_height'],0],
-        'fill-extrusion-opacity':0.88
+        'fill-extrusion-opacity':0.92
       }
     },labelLayer);
     buildingLayerIds=['civicshield-osm-buildings-3d'];
   }
-  map.fitBounds(bounds,{padding:{top:95,bottom:115,left:55,right:65},maxZoom:15.2,duration:900});
+  // Make existing Liberty-style extrusions visible slightly earlier for the city-scale view.
+  buildingLayerIds.forEach(id=>{
+    if(map.getLayer(id)) map.setLayerZoomRange(id,14,24);
+  });
+  map.fitBounds(bounds,{padding:{top:95,bottom:115,left:55,right:65},maxZoom:16.0,duration:900});
 });
 
 document.getElementById('terrain').addEventListener('click',()=>{
