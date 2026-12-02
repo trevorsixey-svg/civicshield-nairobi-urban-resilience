@@ -735,7 +735,7 @@ if page=="Digital twin":
         if network_source == "openstreetmap":
             st.caption(
                 f"Real OpenStreetMap driving network · {graph.number_of_nodes():,} mapped road junctions · "
-                f"{graph.number_of_edges():,} mapped road segments. The 3D city uses mapped building "
+                f"{graph.number_of_edges():,} directed road links. The 3D city uses mapped building "
                 "footprints and AWS terrain. Facilities and flood scenarios remain illustrative."
             )
         else:
