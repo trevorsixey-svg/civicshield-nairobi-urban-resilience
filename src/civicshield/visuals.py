@@ -316,6 +316,9 @@ padding:10px 12px;box-shadow:0 6px 22px rgba(20,45,70,.15);color:#20364d}
 .controls button{border:1px solid #d4e0eb;border-radius:9px;background:#fff;color:#183b60;
 padding:9px 11px;font-size:12px;font-weight:700;box-shadow:0 4px 13px rgba(20,45,70,.12);cursor:pointer}
 .controls button:hover{background:#edf5ff}
+.controls button:focus-visible{outline:3px solid rgba(40,120,208,.35);outline-offset:2px}
+.controls{max-height:calc(100% - 115px);overflow-y:auto;padding:2px}
+@media(max-width:600px){.controls{max-height:calc(100% - 130px);width:142px}.controls button{white-space:normal}}
 .attribution{position:absolute;z-index:5;right:8px;bottom:4px;background:rgba(255,255,255,.9);padding:3px 6px;border-radius:4px;font:9px Arial,sans-serif;color:#33465c}
 .attribution a{color:#245b8f;text-decoration:none}
 .legend{position:absolute;z-index:5;left:14px;bottom:30px;background:rgba(255,255,255,.96);
@@ -342,6 +345,10 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
 <div class="controls">
   <button id="terrain">Terrain: ON</button>
   <button id="buildings">Buildings: ON</button>
+  <button id="roads">Model roads: ON</button>
+  <button id="flood">Flood zones: ON</button>
+  <button id="facilities">Facilities: ON</button>
+  <button id="route">Response route: ON</button>
   <button id="reset">Reset camera</button>
 </div>
 <div class="attribution">
@@ -351,6 +358,7 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
 </div>
 <div class="legend">
   <div class="legend-row"><span class="line"></span> Synthetic model road network</div>
+  <div class="legend-row"><span class="dot" style="background:#7b3fe4"></span> Illustrative response route</div>
   <div class="legend-row"><span class="dot" style="background:#d94f45"></span> Simulated closed road</div>
   <div class="legend-row"><span class="dot" style="background:#c0392b"></span> Synthetic hospital</div>
   <div class="legend-row"><span class="dot" style="background:#167d83"></span> Synthetic emergency station</div>
@@ -370,15 +378,16 @@ const roads = __ROAD_DATA__;
 const facilities = __FACILITY_DATA__;
 const floodZones = __FLOOD_DATA__;
 const centre = [__CENTRE_LON__, __CENTRE_LAT__];
+const routeData = __ROUTE_DATA__;
 const bounds = [[__MIN_LON__, __MIN_LAT__],[__MAX_LON__, __MAX_LAT__]];
 const styleUrl = 'https://tiles.openfreemap.org/styles/liberty';
 const map = new maplibregl.Map({
   container:'map',
   style:styleUrl,
   center:centre,
-  zoom:14.1,
-  pitch:64,
-  bearing:-18,
+  zoom:14.8,
+  pitch:68,
+  bearing:-24,
   maxPitch:82,
   attributionControl:{compact:false}
 });
@@ -408,6 +417,7 @@ map.on('load',()=>{
   map.addSource('civicshield-synthetic-roads',{type:'geojson',data:roads});
   map.addSource('civicshield-synthetic-facilities',{type:'geojson',data:facilities});
   map.addSource('civicshield-synthetic-flood',{type:'geojson',data:floodZones});
+  map.addSource('civicshield-demo-route',{type:'geojson',data:routeData});
   const before = firstSymbolLayer();
 
   map.addLayer({
@@ -417,6 +427,17 @@ map.on('load',()=>{
       'fill-opacity':0.19,
       'fill-outline-color':'#d47b45'
     }
+  },before);
+
+  map.addLayer({
+    id:'civicshield-demo-route-glow',type:'line',source:'civicshield-demo-route',
+    layout:{'line-cap':'round','line-join':'round'},
+    paint:{'line-color':'#ffffff','line-width':9,'line-opacity':0.88}
+  },before);
+  map.addLayer({
+    id:'civicshield-demo-route',type:'line',source:'civicshield-demo-route',
+    layout:{'line-cap':'round','line-join':'round'},
+    paint:{'line-color':'#7b3fe4','line-width':5,'line-opacity':1}
   },before);
 
   map.addLayer({
@@ -491,8 +512,34 @@ document.getElementById('buildings').addEventListener('click',()=>{
 });
 document.getElementById('reset').addEventListener('click',()=>{
   map.fitBounds(bounds,{padding:{top:95,bottom:115,left:55,right:65},maxZoom:15.2,duration:700});
-  map.setPitch(64);
-  map.setBearing(-18);
+  map.setPitch(68);
+  map.setBearing(-24);
+});
+function setLayerVisibility(ids, visible){
+  ids.forEach(id=>{
+    if(map.getLayer(id)) map.setLayoutProperty(id,'visibility',visible?'visible':'none');
+  });
+}
+let roadsOn=true, floodOn=true, facilitiesOn=true, routeOn=true;
+document.getElementById('roads').addEventListener('click',()=>{
+  roadsOn=!roadsOn;
+  setLayerVisibility(['civicshield-model-roads-open','civicshield-model-roads-emergency','civicshield-model-roads-closed'],roadsOn);
+  document.getElementById('roads').textContent='Model roads: '+(roadsOn?'ON':'OFF');
+});
+document.getElementById('flood').addEventListener('click',()=>{
+  floodOn=!floodOn;
+  setLayerVisibility(['civicshield-flood-zones'],floodOn);
+  document.getElementById('flood').textContent='Flood zones: '+(floodOn?'ON':'OFF');
+});
+document.getElementById('facilities').addEventListener('click',()=>{
+  facilitiesOn=!facilitiesOn;
+  setLayerVisibility(['civicshield-facility-points','civicshield-facility-labels'],facilitiesOn);
+  document.getElementById('facilities').textContent='Facilities: '+(facilitiesOn?'ON':'OFF');
+});
+document.getElementById('route').addEventListener('click',()=>{
+  routeOn=!routeOn;
+  setLayerVisibility(['civicshield-demo-route-glow','civicshield-demo-route'],routeOn);
+  document.getElementById('route').textContent='Response route: '+(routeOn?'ON':'OFF');
 });
 map.on('click','civicshield-facility-points',event=>{
   const p=event.features[0].properties;
