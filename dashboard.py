@@ -639,12 +639,19 @@ with st.sidebar:
 @st.cache_resource(show_spinner=False)
 def cached_analysis(intensity_value, count_value, capacity_value, strategy_selection):
     # Cache the large graph/scenario bundle in memory without repeated pickling.
-    return run_analysis(
-        intensity_value,
-        count_value,
-        capacity_value,
-        strategy_keys=strategy_selection,
-    )
+    # The compatibility fallback also handles a transient mixed-module reload on
+    # Streamlit Cloud while the multi-file deployment is restarting.
+    try:
+        return run_analysis(
+            intensity_value,
+            count_value,
+            capacity_value,
+            strategy_keys=strategy_selection,
+        )
+    except TypeError as exc:
+        if "strategy_keys" not in str(exc):
+            raise
+        return run_analysis(intensity_value, count_value, capacity_value)
 
 
 @st.cache_data(show_spinner=False)
