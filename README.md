@@ -20,7 +20,7 @@ The public application combines an OpenStreetMap-derived central-Nairobi driving
 - A real central-Nairobi driving road graph downloaded through OSMnx from OpenStreetMap, with mapped road geometry, road classes, names, references and edge lengths. The study area is a bounded central-Nairobi extent, not the entire county.
 - Synthetic hospitals, emergency stations and critical infrastructure.
 - Spatially defined rainfall/flood scenarios and road-closure modelling.
-- NetworkX shortest-path routing on the OSM-derived graph, using OSMnx-imputed free-flow edge speeds and travel times; these are estimates, not live traffic conditions.
+- Direction-aware NetworkX shortest-path routing on the OSM-derived graph, preserving mapped one-way streets and using OSMnx-imputed free-flow edge speeds and travel times; these are estimates, not live traffic conditions.
 - SimPy discrete-event ambulance dispatch with station capacity and queueing.
 - Comparative strategies: no intervention, targeted drainage and emergency-corridor clearance.
 - Multi-criteria strategy ranking with disclosed weights and component scores.
