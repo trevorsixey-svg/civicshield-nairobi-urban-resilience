@@ -11,6 +11,9 @@ def test_3d_map_contains_open_map_basemap_and_clear_attribution():
     html = city_network_3d_html(graph, facilities, pd.DataFrame(status), intensity_pct=75)
 
     assert "tiles.openfreemap.org/styles/liberty" in html
+    assert "maplibre-gl@6.20.0/dist/maplibre-gl.mjs" in html
+    assert '<script type="module">' in html
+    assert "maplibre-gl@6.16.0/dist/maplibre-gl.js" not in html
     assert "OpenStreetMap contributors" in html
     assert "OpenMapTiles" in html
     assert "attributionControl:{compact:false}" in html
