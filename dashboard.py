@@ -731,10 +731,22 @@ if page=="Digital twin":
                 demo_route = outbound_path + transfer_path[1:]
                 break
 
+        network_source = graph.graph.get("network_source", "synthetic_fallback")
+        if network_source == "openstreetmap":
+            st.caption(
+                f"Real OpenStreetMap driving network · {graph.number_of_nodes():,} mapped road junctions · "
+                f"{graph.number_of_edges():,} mapped road segments. The 3D city uses mapped building "
+                "footprints and AWS terrain. Facilities and flood scenarios remain illustrative."
+            )
+        else:
+            fallback_reason = graph.graph.get("network_fallback_reason", "OpenStreetMap data unavailable")
+            st.warning(
+                "OpenStreetMap road data could not be loaded. CIVICSHIELD is using its "
+                f"160-node synthetic fallback. Reason: {fallback_reason[:220]}"
+            )
         st.caption(
-            "OpenStreetMap geographic context, 3D buildings and AWS terrain. "
-            "Coloured simulation roads, flood zones, facilities and the example response route "
-            "are overlays from the synthetic CIVICSHIELD model."
+            "The road network is derived from OpenStreetMap where available. Coloured flood "
+            "closures and response overlays are simulated, not live traffic or verified flood data."
         )
         components.html(
             city_network_3d_html(
@@ -758,7 +770,7 @@ if page=="Digital twin":
             )
         st.caption(
             "Map data: © OpenStreetMap contributors · © OpenMapTiles · Terrain: Mapzen / AWS Open Data. "
-            "Simulation overlays are synthetic."
+            "Road geometry is OSM-derived when available; facilities and hazard overlays are illustrative."
         )
     else:
         st.plotly_chart(
@@ -872,4 +884,4 @@ else:
         "Results are planning-support signals, not validated forecasts of real Nairobi flood impacts or guaranteed intervention effects."
     )
 st.markdown("---")
-st.caption("CIVICSHIELD v1.2.0 · OpenStreetMap 3D digital twin · Synthetic resilience research demonstrator")
+st.caption("CIVICSHIELD v1.3.0 · OpenStreetMap road-network digital twin · Illustrative resilience simulation")
