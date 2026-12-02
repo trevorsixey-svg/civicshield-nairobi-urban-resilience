@@ -5,22 +5,22 @@
 
 An interactive, research-oriented urban resilience demonstrator that simulates synthetic road-network disruptions, estimates changes in access to essential facilities, models emergency dispatch with discrete-event simulation, and compares transparent mitigation strategies.
 
-> **Scope and safety:** CIVICSHIELD is a research and educational decision-support prototype. Its initial city network, facilities, hazards and incidents are synthetic and geographically situated within an approximate Nairobi bounding area. They are not surveyed roads, verified facility locations, live flood forecasts or operational emergency guidance. Do not use this prototype for real dispatch, evacuation or public-safety decisions.
+> **Scope and safety:** The central-Nairobi driving road graph is downloaded from OpenStreetMap via OSMnx when the public data service is available. The app retains a clearly labelled synthetic fallback if that download fails. Hospitals, emergency stations, critical facilities, incidents and flood scenarios remain illustrative placeholders unless separately verified. This is a research prototype, not live traffic, a validated flood forecast or operational emergency guidance. Do not use it for real dispatch or evacuation decisions.
 
 ## Live public Streamlit application
 
 **[Open the CIVICSHIELD — Nairobi Urban Resilience Digital Twin public Streamlit application](https://civicshield-nairobi-urban-resilience-egjyu9p2qdovkbzmwnj7nq.streamlit.app/)**
 
-The public application now combines an OpenStreetMap-derived Nairobi basemap with OpenFreeMap's Liberty vector style and AWS Open Data Terrarium elevation tiles. The 3D map displays real mapped streets and building features as geographic context, while the CIVICSHIELD model roads, facilities, flood influence zones and incidents remain synthetic overlays. A 2D schematic view is retained as a fallback.
+The public application combines an OpenStreetMap-derived central-Nairobi driving graph with OpenFreeMap's Liberty vector style, mapped building footprints and AWS Open Data Terrarium elevation tiles. When OSM data is available, the same mapped road geometry powers routing, disruption and emergency-response calculations and is rendered in the 3D scene. The original synthetic graph remains an offline fallback. Facilities and hazard scenarios are still illustrative.
 
 ## What the system demonstrates
 
 - An OpenStreetMap-derived Nairobi basemap with 3D building rendering, served through OpenFreeMap's public vector map tiles.
 - AWS Open Data Terrarium elevation tiles provide the 3D terrain model.
-- A deterministic, 160-node synthetic urban road graph situated in Nairobi's approximate geographic extent, shown separately as a dashed simulation overlay.
+- A real central-Nairobi driving road graph downloaded through OSMnx from OpenStreetMap, with mapped road geometry, road classes, names, references and edge lengths. The study area is a bounded central-Nairobi extent, not the entire county.
 - Synthetic hospitals, emergency stations and critical infrastructure.
 - Spatially defined rainfall/flood scenarios and road-closure modelling.
-- NetworkX shortest-path routing with edge-specific travel-time costs.
+- NetworkX shortest-path routing on the OSM-derived graph, using OSMnx-imputed free-flow edge speeds and travel times; these are estimates, not live traffic conditions.
 - SimPy discrete-event ambulance dispatch with station capacity and queueing.
 - Comparative strategies: no intervention, targeted drainage and emergency-corridor clearance.
 - Multi-criteria strategy ranking with disclosed weights and component scores.
@@ -60,7 +60,7 @@ Synthetic Nairobi network + facilities + incidents
 
 ## Technology stack
 
-Python 3.11+, Streamlit, NetworkX, SimPy, NumPy, Pandas, Plotly and MapLibre GL JS. The 3D map uses OpenFreeMap's public vector map tiles and OpenStreetMap-derived data without a Google Maps key. Map tiles are loaded in the browser; the simulation engine remains local to the app. The public tile service has no SLA, so the map is contextual visualisation only and must not be used for operational emergency dispatch or life-safety decisions.
+Python 3.11+, Streamlit, OSMnx, NetworkX, SimPy, NumPy, Pandas, Plotly and MapLibre GL JS. The 3D map uses OpenFreeMap's public vector map tiles and OpenStreetMap-derived data without a Google Maps key. Map tiles are loaded in the browser; the simulation engine remains local to the app. The public tile service has no SLA, so the map is contextual visualisation only and must not be used for operational emergency dispatch or life-safety decisions.
 
 ## Run locally
 
@@ -86,9 +86,11 @@ ruff check .
 streamlit run dashboard.py
 ```
 
-## Initial demonstration
+## Road network and data provenance
 
-The application starts with a deterministic synthetic Nairobi-like road grid. Users can adjust simulated rainfall intensity, run alternative response strategies, inspect road closures, review hospital accessibility and compare emergency response distributions. The network and facility coordinates are synthetic and should not be interpreted as actual Nairobi infrastructure.
+The preferred network is the central-Nairobi OpenStreetMap driving graph retrieved by OSMnx from the Overpass API. It is bounded to a central urban study area to limit download size and public-service load. OSMnx imputes missing edge speeds and calculates free-flow travel times; these are model estimates, not live congestion. The graph is cached in-process for the Streamlit session. If the data request fails, CIVICSHIELD automatically uses the original 160-node synthetic graph and displays a warning in the dashboard. OpenStreetMap data is © OpenStreetMap contributors and is available under the ODbL; attribution is displayed in the map.
+
+Facility names and locations, incident positions, flood influence zones, rainfall scenarios and intervention effects remain illustrative placeholders. They must be replaced or independently verified before drawing conclusions about real service coverage or public safety.
 
 ## Research question
 
