@@ -250,8 +250,8 @@ def build_city(seed: int = 42) -> tuple[nx.Graph, pd.DataFrame]:
 
         ox.settings.use_cache = True
         ox.settings.log_console = False
-        ox.settings.timeout = 45
-        ox.settings.requests_timeout = 30
+        ox.settings.timeout = 30
+        ox.settings.requests_timeout = 20
         ox.settings.overpass_rate_limit = True
         bbox = (
             CITY_BOUNDS["west"],
