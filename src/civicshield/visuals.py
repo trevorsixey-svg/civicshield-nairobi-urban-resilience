@@ -294,6 +294,8 @@ padding:10px 12px;box-shadow:0 6px 22px rgba(20,45,70,.15);color:#20364d}
 .controls button{border:1px solid #d4e0eb;border-radius:9px;background:#fff;color:#183b60;
 padding:9px 11px;font-size:12px;font-weight:700;box-shadow:0 4px 13px rgba(20,45,70,.12);cursor:pointer}
 .controls button:hover{background:#edf5ff}
+.attribution{position:absolute;z-index:5;right:8px;bottom:4px;background:rgba(255,255,255,.9);padding:3px 6px;border-radius:4px;font:9px Arial,sans-serif;color:#33465c}
+.attribution a{color:#245b8f;text-decoration:none}
 .legend{position:absolute;z-index:5;left:14px;bottom:30px;background:rgba(255,255,255,.96);
 border:1px solid #d9e4ef;border-radius:11px;padding:9px 11px;color:#33465c;
 font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
@@ -305,7 +307,7 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
 .maplibregl-ctrl-attrib{font-size:10px}
 .maptoolkit-logo{position:absolute;left:14px;top:82px;z-index:6;display:block;height:24px}
 .maptoolkit-logo img{height:24px;width:auto;display:block}
-@media(max-width:600px){.panel{top:8px;left:8px;padding:8px}.controls{top:72px;right:8px}.controls button{padding:8px;font-size:11px}.legend{left:8px;bottom:26px}}
+@media(max-width:600px){.panel{top:8px;left:8px;padding:8px}.controls{top:72px;right:8px}.controls button{padding:8px;font-size:11px}.legend{left:8px;bottom:30px}.attribution{font-size:8px;max-width:56%;text-align:right}}
 </style>
 </head>
 <body>
@@ -318,6 +320,11 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
   <button id="terrain">Terrain: ON</button>
   <button id="buildings">Buildings: ON</button>
   <button id="reset">Reset camera</button>
+</div>
+<div class="attribution">
+  © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>
+  · © <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>
+  · Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen / AWS Open Data</a>
 </div>
 <div class="legend">
   <div class="legend-row"><span class="line"></span> Synthetic model road network</div>
