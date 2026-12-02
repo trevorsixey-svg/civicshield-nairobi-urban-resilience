@@ -10,13 +10,19 @@ DEFAULT_WEIGHTS = {"response": 0.45, "hospital_access": 0.35, "connectivity": 0.
 
 def evaluate_strategies(graph: nx.Graph, facilities: pd.DataFrame, incidents: list[dict],
                         intensity: float, ambulances_per_station: int = 2,
-                        weights: dict | None = None) -> tuple[pd.DataFrame, dict]:
+                        weights: dict | None = None,
+                        strategy_keys: tuple[str, ...] | None = None) -> tuple[pd.DataFrame, dict]:
     """Compare interventions using the same incident schedule and disclosed weights."""
     selected_weights = dict(weights or DEFAULT_WEIGHTS)
     if abs(sum(selected_weights.values()) - 1.0) > 1e-8 or any(v < 0 for v in selected_weights.values()):
         raise ValueError("Strategy weights must be non-negative and sum to one")
     rows, details = [], {}
-    for key, label in STRATEGIES.items():
+    selected_keys = strategy_keys or tuple(STRATEGIES)
+    unknown_keys = set(selected_keys) - set(STRATEGIES)
+    if unknown_keys:
+        raise ValueError(f"Unknown strategy keys: {sorted(unknown_keys)}")
+    for key in selected_keys:
+        label = STRATEGIES[key]
         public_graph, edge_status = build_disrupted_graph(graph, intensity, key, False)
         emergency_graph, _ = build_disrupted_graph(graph, intensity, key, True)
         resilience = calculate_resilience(public_graph, facilities)
