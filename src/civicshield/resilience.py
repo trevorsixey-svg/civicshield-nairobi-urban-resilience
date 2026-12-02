@@ -3,7 +3,7 @@ from __future__ import annotations
 import networkx as nx
 import numpy as np
 import pandas as pd
-from src.civicshield.routing import nearest_facility_time, route_time
+from src.civicshield.routing import route_time
 
 def calculate_resilience(graph: nx.Graph, facilities: pd.DataFrame,
                          hospital_threshold_min: float = 15.0) -> dict:
@@ -16,10 +16,17 @@ def calculate_resilience(graph: nx.Graph, facilities: pd.DataFrame,
     hospitals = facilities[facilities["type"] == "hospital"]
     stations = facilities[facilities["type"] == "emergency_station"]
     critical = facilities[facilities["type"] == "critical"]
-    hospital_times = [
-        nearest_facility_time(graph, int(node), facilities, "hospital")[0]
-        for node in graph.nodes
-    ]
+    # One multi-source Dijkstra pass scales much better than running a
+    # separate shortest-path search from every road node on a city-sized graph.
+    hospital_nodes = [int(row.node_id) for row in hospitals.itertuples() if row.node_id in graph]
+    hospital_distance = (
+        nx.multi_source_dijkstra_path_length(
+            graph, hospital_nodes, weight="travel_min"
+        )
+        if hospital_nodes
+        else {}
+    )
+    hospital_times = [hospital_distance.get(node) for node in graph.nodes]
     reachable = [value for value in hospital_times if value is not None]
     station_access = []
     for row in critical.itertuples():
