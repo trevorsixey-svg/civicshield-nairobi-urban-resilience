@@ -13,10 +13,10 @@ CITY_CENTRE = (-1.286389, 36.817223)  # Nairobi CBD reference
 # Compact central-Nairobi operating extent (about 4.4 km north-south).
 # A smaller first request reduces cold-start time and public Overpass load.
 CITY_BOUNDS = {
-    "north": -1.266389,
-    "south": -1.306389,
-    "east": 36.837223,
-    "west": 36.797223,
+    "north": -1.261389,
+    "south": -1.311389,
+    "east": 36.849723,
+    "west": 36.784723,
 }
 HOSPITALS = [
     ("Simulated Central Hospital", -1.2850, 36.8170),
