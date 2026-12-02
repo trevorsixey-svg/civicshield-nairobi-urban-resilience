@@ -628,7 +628,7 @@ with st.sidebar:
     strategy_key=st.selectbox("Intervention strategy",list(STRATEGIES),format_func=lambda key:STRATEGIES[key])
     incident_count=st.slider("Simulated incidents",5,30,18,1)
     ambulance_capacity=st.slider("Ambulances per station",1,4,2,1)
-    st.caption("All facilities, road segments and incidents in this initial release are synthetic.")
+    st.caption("Road geometry is sourced from OpenStreetMap when available. Facilities, incidents and flood scenarios remain illustrative.")
     st.markdown("[GitHub repository ↗](https://github.com/trevorsixey-svg/civicshield-nairobi-urban-resilience)")
 
 @st.cache_data(show_spinner=False)
@@ -646,7 +646,7 @@ def cached_sensitivity(intensities: tuple[int, ...], count: int, ambulance_capac
         frames.append(frame)
     return pd.concat(frames, ignore_index=True)
 
-with st.spinner("Building the synthetic city twin and evaluating matched response scenarios..."):
+with st.spinner("Loading the Nairobi road network and preparing resilience scenarios. The first load may take longer while OpenStreetMap data is retrieved..."):
     graph,facilities,incidents,comparison,details=cached_analysis(intensity,incident_count,ambulance_capacity)
 
 selected=details[strategy_key]
@@ -676,7 +676,17 @@ st.markdown("""
 <p>Explore synthetic infrastructure disruption, essential-facility accessibility and emergency-response strategies in an interactive research environment.</p>
 </section>
 """,unsafe_allow_html=True)
-st.warning("Research prototype only. This is a synthetic schematic network, not a verified map of Nairobi roads or facilities, a live flood forecast, or operational emergency guidance.")
+if graph.graph.get("network_source") == "openstreetmap":
+    st.info(
+        "Real OpenStreetMap road geometry is active for the central-Nairobi study area. "
+        "Facility markers, incidents and flood scenarios are illustrative; travel times are "
+        "free-flow estimates, not live traffic or operational emergency guidance."
+    )
+else:
+    st.warning(
+        "OpenStreetMap roads could not be retrieved. The application is using its clearly "
+        "labelled synthetic fallback network. Check the Digital twin page for the retrieval reason."
+    )
 metrics=st.columns(4)
 metrics[0].metric("Road-network nodes",f"{graph.number_of_nodes():,}")
 metrics[1].metric("Road links remaining",f"{selected['public_graph'].number_of_edges():,}")
@@ -890,4 +900,4 @@ else:
         "Results are planning-support signals, not validated forecasts of real Nairobi flood impacts or guaranteed intervention effects."
     )
 st.markdown("---")
-st.caption("CIVICSHIELD v1.4.0 · Direction-aware OpenStreetMap digital twin · Illustrative resilience simulation")
+st.caption("CIVICSHIELD v1.4.1 · Central Nairobi OpenStreetMap digital twin · Illustrative resilience simulation")
