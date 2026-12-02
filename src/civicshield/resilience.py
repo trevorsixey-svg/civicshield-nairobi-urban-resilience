@@ -11,7 +11,11 @@ def calculate_resilience(graph: nx.Graph, facilities: pd.DataFrame,
     node_count = graph.number_of_nodes()
     if node_count == 0:
         raise ValueError("graph has no nodes")
-    components = list(nx.connected_components(graph))
+    components = (
+        list(nx.weakly_connected_components(graph))
+        if graph.is_directed()
+        else list(nx.connected_components(graph))
+    )
     largest = max((len(c) for c in components), default=0)
     hospitals = facilities[facilities["type"] == "hospital"]
     stations = facilities[facilities["type"] == "emergency_station"]
@@ -19,9 +23,12 @@ def calculate_resilience(graph: nx.Graph, facilities: pd.DataFrame,
     # One multi-source Dijkstra pass scales much better than running a
     # separate shortest-path search from every road node on a city-sized graph.
     hospital_nodes = [int(row.node_id) for row in hospitals.itertuples() if row.node_id in graph]
+    # Reverse directed roads so distance from each junction TO a hospital is
+    # computed correctly while respecting one-way street restrictions.
+    hospital_search_graph = graph.reverse(copy=False) if graph.is_directed() else graph
     hospital_distance = (
         nx.multi_source_dijkstra_path_length(
-            graph, hospital_nodes, weight="travel_min"
+            hospital_search_graph, hospital_nodes, weight="travel_min"
         )
         if hospital_nodes
         else {}
