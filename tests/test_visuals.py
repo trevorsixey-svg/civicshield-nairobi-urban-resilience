@@ -1,12 +1,12 @@
 import pandas as pd
 
-from src.civicshield.city import build_city
+from src.civicshield.city import build_synthetic_city
 from src.civicshield.hazards import build_disrupted_graph
 from src.civicshield.visuals import city_network_3d_html, city_network_figure
 
 
 def test_3d_map_contains_open_map_basemap_and_clear_attribution():
-    graph, facilities = build_city()
+    graph, facilities = build_synthetic_city()
     _, status = build_disrupted_graph(graph, 0.75)
     html = city_network_3d_html(graph, facilities, pd.DataFrame(status), intensity_pct=75)
 
