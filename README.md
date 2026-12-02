@@ -28,6 +28,7 @@ The public application now combines an OpenStreetMap-derived Nairobi basemap wit
 - Network connectivity, hospital accessibility, emergency response and service-availability metrics.
 - Interactive Streamlit command-centre dashboard and downloadable scenario results.
 - MapLibre 3D city view with adjustable camera, terrain and building visibility, independent flood/road/facility overlay controls, and a modelled station-to-incident-to-hospital route for a served synthetic dispatch.
+- Interactive illustrative flood-volume extrusion with a play/pause scenario-visualisation timeline; this visual ramp is not a hydrodynamic forecast or a measured water-depth model.
 - Unit tests, deterministic scenarios and GitHub Actions CI.
 
 ## Architecture
