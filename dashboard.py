@@ -628,15 +628,23 @@ with st.sidebar:
     strategy_key=st.selectbox("Intervention strategy",list(STRATEGIES),format_func=lambda key:STRATEGIES[key])
     incident_count=st.slider("Simulated incidents",5,30,18,1)
     ambulance_capacity=st.slider("Ambulances per station",1,4,2,1)
+    page=st.radio(
+        "COMMAND CENTRE NAVIGATION",
+        ["Digital twin","Resilience comparison","Emergency response","Infrastructure inventory","Methodology & exports","Resilience sensitivity lab"],
+        label_visibility="collapsed",
+    )
     st.caption("Road geometry is sourced from OpenStreetMap when available. Facilities, incidents and flood scenarios remain illustrative.")
     st.markdown("[GitHub repository ↗](https://github.com/trevorsixey-svg/civicshield-nairobi-urban-resilience)")
 
 @st.cache_resource(show_spinner=False)
-def cached_analysis(intensity_value, count_value, capacity_value):
-    # Analysis returns a large NetworkX graph plus scenario graphs and dispatch
-    # tables. Resource caching avoids repeatedly pickling/unpickling this bundle
-    # on every Streamlit rerun and shares the immutable result across sessions.
-    return run_analysis(intensity_value,count_value,capacity_value)
+def cached_analysis(intensity_value, count_value, capacity_value, strategy_selection):
+    # Cache the large graph/scenario bundle in memory without repeated pickling.
+    return run_analysis(
+        intensity_value,
+        count_value,
+        capacity_value,
+        strategy_keys=strategy_selection,
+    )
 
 
 @st.cache_data(show_spinner=False)
@@ -649,8 +657,17 @@ def cached_sensitivity(intensities: tuple[int, ...], count: int, ambulance_capac
         frames.append(frame)
     return pd.concat(frames, ignore_index=True)
 
-with st.spinner("Loading Nairobi roads and calculating the resilience scenario. The first cold start may take longer while OpenStreetMap data is retrieved..."):
-    graph,facilities,incidents,comparison,details=cached_analysis(intensity,incident_count,ambulance_capacity)
+# The default Digital twin page evaluates only the chosen strategy. The full
+# three-strategy comparison is calculated only when the user opens that page.
+strategy_selection = (
+    tuple(STRATEGIES)
+    if page in {"Resilience comparison", "Resilience sensitivity lab"}
+    else (strategy_key,)
+)
+with st.spinner("Loading Nairobi roads and calculating the selected scenario..."):
+    graph,facilities,incidents,comparison,details=cached_analysis(
+        intensity,incident_count,ambulance_capacity,strategy_selection
+    )
 
 selected=details[strategy_key]
 selected_row=comparison[comparison["strategy"]==strategy_key].iloc[0]
@@ -697,9 +714,6 @@ metrics[2].metric("Simulated road closures",f"{selected_row['road_closures']:,}"
 metrics[3].metric("Hospital access within 15 min",f"{selected_row['hospital_access_pct']:.1f}%")
 
 with st.sidebar:
-    st.divider()
-    st.markdown("### COMMAND CENTRE NAVIGATION")
-    page=st.radio("Navigate",["Digital twin","Resilience comparison","Emergency response","Infrastructure inventory","Methodology & exports","Resilience sensitivity lab"],label_visibility="collapsed")
     st.divider()
     st.caption("ACTIVE SCENARIO")
     st.markdown(f"**{STRATEGIES[strategy_key]}**")
