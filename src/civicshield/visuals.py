@@ -183,11 +183,12 @@ def city_network_3d_html(
     intensity_pct: int = 75,
     route: list[int] | None = None,
 ) -> str:
-    """Build an interactive MapLibre 3D map with real OSM basemap and synthetic overlays.
+    """Build an interactive OpenStreetMap-based 3D map with synthetic scenario overlays.
 
-    The basemap uses Maptoolkit's open Street 3D style (OpenStreetMap data and
-    Copernicus DEM terrain). Simulation roads, facilities and flood influence
-    zones remain explicitly synthetic and are never presented as surveyed assets.
+    The basemap uses OpenFreeMap's Liberty vector style, with MapLibre rendering
+    mapped building footprints in 3D and AWS Terrarium elevation tiles for terrain.
+    Model roads, facilities, flood influence zones and optional response routes
+    remain explicitly synthetic and are never presented as surveyed assets.
     """
     status_lookup = {}
     if not edge_status.empty:
@@ -330,8 +331,6 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
 .disclaimer{margin-top:6px;padding-top:6px;border-top:1px solid #e2eaf2;color:#64758a;line-height:1.35}
 .maplibregl-popup-content{font:12px Inter,Arial,sans-serif;color:#26384d;border-radius:10px}
 .maplibregl-ctrl-attrib{font-size:10px}
-.maptoolkit-logo{position:absolute;left:14px;top:82px;z-index:6;display:block;height:24px}
-.maptoolkit-logo img{height:24px;width:auto;display:block}
 @media(max-width:600px){.panel{top:8px;left:8px;padding:8px}.controls{top:72px;right:8px}.controls button{padding:8px;font-size:11px}.legend{left:8px;bottom:30px}.attribution{font-size:8px;max-width:56%;text-align:right}}
 </style>
 </head>
