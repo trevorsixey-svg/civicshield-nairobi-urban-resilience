@@ -39,8 +39,16 @@ def city_network_figure(
             if frozenset((u, v)) in closed_pairs
             else (open_x, open_y)
         )
-        target_x.extend([a["lon"], b["lon"], None])
-        target_y.extend([a["lat"], b["lat"], None])
+        geometry = graph.edges[u, v].get("geometry")
+        if geometry and len(geometry) >= 2:
+            path_coordinates = geometry
+        else:
+            path_coordinates = [
+                [float(a["lon"]), float(a["lat"])],
+                [float(b["lon"]), float(b["lat"])],
+            ]
+        target_x.extend([point[0] for point in path_coordinates] + [None])
+        target_y.extend([point[1] for point in path_coordinates] + [None])
     fig = go.Figure()
     fig.add_trace(
         go.Scatter(
