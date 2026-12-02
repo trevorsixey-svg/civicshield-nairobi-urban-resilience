@@ -15,7 +15,9 @@ The public application now combines an OpenStreetMap-derived Nairobi basemap wit
 
 ## What the system demonstrates
 
-- An OpenStreetMap-derived Nairobi basemap with 3D building rendering and AWS Open Data Terrarium elevation tiles relief, served through OpenFreeMap's public vector map tiles.\n- A deterministic, 160-node synthetic urban road graph situated in Nairobi's approximate geographic extent, shown separately as a dashed simulation overlay.
+- An OpenStreetMap-derived Nairobi basemap with 3D building rendering, served through OpenFreeMap's public vector map tiles.
+- AWS Open Data Terrarium elevation tiles provide the 3D terrain model.
+- A deterministic, 160-node synthetic urban road graph situated in Nairobi's approximate geographic extent, shown separately as a dashed simulation overlay.
 - Synthetic hospitals, emergency stations and critical infrastructure.
 - Spatially defined rainfall/flood scenarios and road-closure modelling.
 - NetworkX shortest-path routing with edge-specific travel-time costs.
