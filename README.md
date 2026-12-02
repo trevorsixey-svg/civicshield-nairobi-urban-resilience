@@ -88,7 +88,7 @@ streamlit run dashboard.py
 
 ## Road network and data provenance
 
-The preferred network is the central-Nairobi OpenStreetMap driving graph retrieved by OSMnx from the Overpass API. It is bounded to a central urban study area to limit download size and public-service load. OSMnx imputes missing edge speeds and calculates free-flow travel times; these are model estimates, not live congestion. The graph is cached in-process for the Streamlit session. If the data request fails, CIVICSHIELD automatically uses the original 160-node synthetic graph and displays a warning in the dashboard. OpenStreetMap data is © OpenStreetMap contributors and is available under the ODbL; attribution is displayed in the map.
+The preferred network is the central-Nairobi OpenStreetMap driving graph retrieved by OSMnx from the Overpass API. It is bounded to a central urban study area to limit download size and public-service load. OSMnx imputes missing edge speeds and calculates free-flow travel times; these are model estimates, not live congestion. The graph is cached in-process and OSMnx HTTP responses are cached on disk where the Streamlit runtime permits persistent cache storage. If the data request fails, CIVICSHIELD automatically uses the original 160-node synthetic graph and displays a warning in the dashboard. OpenStreetMap data is © OpenStreetMap contributors and is available under the ODbL; attribution is displayed in the map.
 
 Facility names and locations, incident positions, flood influence zones, rainfall scenarios and intervention effects remain illustrative placeholders. They must be replaced or independently verified before drawing conclusions about real service coverage or public safety.
 
@@ -116,8 +116,8 @@ Experiments use fixed random seeds and matched incident schedules across strateg
 - [x] Emergency dispatch and mitigation comparison
 - [x] Interactive Streamlit command centre
 - [x] Automated tests and CI
-- [x] Interactive 3D basemap with OpenStreetMap context, terrain, 3D buildings, flood overlays and response-route visualisation
-- [ ] Replace the synthetic simulation graph with a separately validated, cached OpenStreetMap-derived road network, preserving the distinction between mapped roads and simulated hazard assumptions
+- [x] Interactive 3D basemap with OpenStreetMap context, mapped road geometry, terrain, 3D buildings, flood overlays and response-route visualisation
+- [x] Replace the default synthetic simulation graph with a central-Nairobi OpenStreetMap-derived, direction-aware road network; retain the synthetic graph as an explicit offline fallback
 - [ ] Calibration against verified open hazard and facility datasets
 - [ ] Extended sensitivity experiments and research report
 
