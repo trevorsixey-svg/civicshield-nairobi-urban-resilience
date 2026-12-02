@@ -212,20 +212,31 @@ def city_network_3d_html(
                 "road_class": "local",
             },
         )
+        geometry = graph.edges[u, v].get("geometry")
+        if geometry and len(geometry) >= 2:
+            road_coordinates = geometry
+        else:
+            road_coordinates = [
+                [float(a["lon"]), float(a["lat"])],
+                [float(b["lon"]), float(b["lat"])],
+            ]
+        edge_data = graph.edges[u, v]
         road_features.append(
             {
                 "type": "Feature",
                 "properties": {
                     "from_node": int(u),
                     "to_node": int(v),
+                    "road_name": str(edge_data.get("name") or "Unnamed road"),
+                    "road_ref": str(edge_data.get("ref") or ""),
+                    "surface": str(edge_data.get("surface") or "not tagged"),
+                    "length_km": float(edge_data.get("length_km", 0.0)),
+                    "source": str(graph.graph.get("network_source", "synthetic_fallback")),
                     **status,
                 },
                 "geometry": {
                     "type": "LineString",
-                    "coordinates": [
-                        [float(a["lon"]), float(a["lat"])],
-                        [float(b["lon"]), float(b["lat"])],
-                    ],
+                    "coordinates": road_coordinates,
                 },
             }
         )
@@ -344,14 +355,15 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
 <div id="map"></div>
 <div class="panel">
   <strong>CIVICSHIELD · 3D urban twin</strong>
-  <span>OpenFreeMap / OpenStreetMap streets · 3D buildings · AWS terrain · synthetic overlays</span>
+  <span>OpenFreeMap 3D city · OSM building footprints · AWS terrain</span>
+  <span id="network-summary" style="font-size:10px;color:#53657a">Preparing Nairobi road network…</span>
   <span id="map-status" style="font-size:10px;color:#167d63">Connecting to open map tiles…</span>
 </div>
 <div class="controls">
   <div class="control-heading">MAP LAYERS</div>
   <button id="terrain">Terrain: ON</button>
   <button id="buildings">3D buildings: ON</button>
-  <button id="roads">Model roads: ON</button>
+  <button id="roads">Road network: ON</button>
   <button id="flood">Flood zones: ON</button>
   <button id="facilities">Facilities: ON</button>
   <button id="route">Response route: ON</button>
@@ -369,9 +381,9 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
   · Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen / AWS Open Data</a>
 </div>
 <div class="legend">
-  <div class="legend-row"><span class="line"></span> Synthetic model road network</div>
+  <div class="legend-row"><span class="line"></span> OpenStreetMap road network</div>
   <div class="legend-row"><span class="dot" style="background:#7b3fe4"></span> Illustrative response route</div>
-  <div class="legend-row"><span class="dot" style="background:#d94f45"></span> Simulated closed road</div>
+  <div class="legend-row"><span class="dot" style="background:#d94f45"></span> Simulated road disruption</div>
   <div class="legend-row"><span class="dot" style="background:#269dd5"></span> Simulated flood volume</div>
   <div class="legend-row"><span class="dot" style="background:#c0392b"></span> Synthetic hospital</div>
   <div class="legend-row"><span class="dot" style="background:#167d83"></span> Synthetic emergency station</div>
@@ -416,6 +428,13 @@ function firstSymbolLayer(){
 map.on('load',()=>{
   const statusEl = document.getElementById('map-status');
   if(statusEl) statusEl.textContent = 'Basemap loaded · 3D scene ready';
+  const networkSummary = document.getElementById('network-summary');
+  if(networkSummary){
+    const sourceLabel = roads.features.length
+      ? (roads.features[0].properties.source === 'openstreetmap' ? 'Real OSM road geometry' : 'Synthetic fallback geometry')
+      : 'No road features';
+    networkSummary.textContent = sourceLabel + ' · ' + roads.features.length.toLocaleString() + ' road segments';
+  }
   // Open Terrarium DEM tiles provide global elevation without a proprietary key.
   map.addSource('civicshield-terrain-dem',{
     type:'raster-dem',
@@ -474,9 +493,24 @@ map.on('load',()=>{
   },before);
 
   map.addLayer({
+    id:'civicshield-model-roads-open-casing',type:'line',source:'civicshield-synthetic-roads',
+    filter:['all',['==',['get','closed'],false],['==',['get','emergency_access'],false]],
+    layout:{'line-cap':'round','line-join':'round'},
+    paint:{
+      'line-color':'#ffffff',
+      'line-width':['interpolate',['linear'],['zoom'],11,1.6,15,4.2,18,7],
+      'line-opacity':0.92
+    }
+  },before);
+  map.addLayer({
     id:'civicshield-model-roads-open',type:'line',source:'civicshield-synthetic-roads',
     filter:['all',['==',['get','closed'],false],['==',['get','emergency_access'],false]],
-    paint:{'line-color':'#00a8a8','line-width':2.8,'line-opacity':0.88,'line-dasharray':[1.3,1.1]}
+    layout:{'line-cap':'round','line-join':'round'},
+    paint:{
+      'line-color':['match',['get','road_class'],'primary','#2878d0','secondary','#159c91','#6b8799'],
+      'line-width':['interpolate',['linear'],['zoom'],11,0.8,15,2.4,18,4],
+      'line-opacity':0.94
+    }
   },before);
 
   map.addLayer({
@@ -601,7 +635,7 @@ function setLayerVisibility(ids, visible){
 let roadsOn=true, floodOn=true, facilitiesOn=true, routeOn=true;
 document.getElementById('roads').addEventListener('click',()=>{
   roadsOn=!roadsOn;
-  setLayerVisibility(['civicshield-model-roads-open','civicshield-model-roads-emergency','civicshield-model-roads-closed'],roadsOn);
+  setLayerVisibility(['civicshield-model-roads-open-casing','civicshield-model-roads-open','civicshield-model-roads-emergency','civicshield-model-roads-closed'],roadsOn);
   document.getElementById('roads').textContent='Model roads: '+(roadsOn?'ON':'OFF');
 });
 document.getElementById('flood').addEventListener('click',()=>{
@@ -619,6 +653,19 @@ document.getElementById('route').addEventListener('click',()=>{
   setLayerVisibility(['civicshield-demo-route-glow','civicshield-demo-route'],routeOn);
   document.getElementById('route').textContent='Response route: '+(routeOn?'ON':'OFF');
 });
+map.on('click','civicshield-model-roads-open',event=>{
+  const properties = event.features[0].properties;
+  const safe = value => String(value ?? '').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  new maplibregl.Popup({closeButton:true})
+    .setLngLat(event.lngLat)
+    .setHTML('<strong>'+safe(properties.road_name)+'</strong><br>'+
+      'Class: '+safe(properties.road_class)+'<br>'+
+      'Reference: '+safe(properties.road_ref || 'Not tagged')+'<br>'+
+      'Surface: '+safe(properties.surface)+'<br>'+
+      'Length: '+Number(properties.length_km).toFixed(2)+' km<br>'+
+      'Data: '+safe(properties.source))
+    .addTo(map);
+});
 map.on('click','civicshield-facility-points',event=>{
   const p=event.features[0].properties;
   new maplibregl.Popup({closeButton:true})
@@ -628,6 +675,8 @@ map.on('click','civicshield-facility-points',event=>{
     .addTo(map);
 });
 map.on('mouseenter','civicshield-facility-points',()=>map.getCanvas().style.cursor='pointer');
+map.on('mouseenter','civicshield-model-roads-open',()=>map.getCanvas().style.cursor='pointer');
+map.on('mouseleave','civicshield-model-roads-open',()=>map.getCanvas().style.cursor='');
 map.on('mouseleave','civicshield-facility-points',()=>map.getCanvas().style.cursor='');
 let mapErrorShown = false;
 map.on('error',event=>{
