@@ -42,7 +42,7 @@ def test_osmnx_graph_converts_to_real_routable_road_graph():
     assert graph.number_of_edges() == 19
     assert graph.edges[1, 2]["road_class"] == "primary"
     assert graph.edges[2, 3]["road_class"] == "local"
-    assert graph.edges[1, 2]["base_travel_min"] == 0.24
+    assert abs(graph.edges[1, 2]["base_travel_min"] - 0.24) < 1e-9
     assert graph.edges[1, 2]["geometry"][0] == [
         graph.nodes[1]["lon"], graph.nodes[1]["lat"]
     ]
