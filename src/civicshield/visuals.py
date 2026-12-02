@@ -335,8 +335,15 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
   <div class="legend-row"><span class="dot" style="background:#d18b24"></span> Synthetic critical facility</div>
   <div class="disclaimer">Flood influence zones, model roads and facilities are synthetic research overlays, not verified flood extents or operational infrastructure.</div>
 </div>
-<script src="https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.js"></script>
-<script>
+<script type="module">
+let maplibregl;
+try {
+  maplibregl = await import('https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.mjs');
+} catch (error) {
+  const status = document.getElementById('map-status');
+  if (status) status.textContent = 'Map engine failed to load: ' + error.message;
+  throw error;
+}
 const roads = __ROAD_DATA__;
 const facilities = __FACILITY_DATA__;
 const floodZones = __FLOOD_DATA__;
