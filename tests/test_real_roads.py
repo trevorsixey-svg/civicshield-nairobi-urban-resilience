@@ -35,6 +35,9 @@ def test_osmnx_graph_converts_to_real_routable_road_graph():
     graph, facilities = build_city_from_osmnx_graph(make_osm_graph())
 
     assert graph.graph["network_source"] == "openstreetmap"
+    assert graph.is_directed()
+    assert graph.has_edge(1, 2)
+    assert not graph.has_edge(2, 1)  # preserve the OSM one-way direction
     assert graph.number_of_nodes() == 20
     assert graph.number_of_edges() == 19
     assert graph.edges[1, 2]["road_class"] == "primary"
