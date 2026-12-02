@@ -1,7 +1,5 @@
 from src.civicshield.city import build_synthetic_city
-from src.civicshield.response import generate_incidents
-from src.civicshield.strategy import evaluate_strategies
-from src.civicshield.response import generate_incidents,simulate_dispatch
+from src.civicshield.response import generate_incidents, simulate_dispatch
 from src.civicshield.strategy import evaluate_strategies
 
 def test_incident_schedule_is_reproducible():
