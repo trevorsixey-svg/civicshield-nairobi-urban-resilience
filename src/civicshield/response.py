@@ -4,7 +4,6 @@ import simpy
 import numpy as np
 import networkx as nx
 import pandas as pd
-from src.civicshield.routing import route_time
 
 def generate_incidents(graph: nx.Graph, count: int = 18, seed: int = 2026,
                        horizon_min: float = 90.0) -> list[dict]:
@@ -29,17 +28,43 @@ def simulate_dispatch(graph: nx.Graph, facilities: pd.DataFrame, incidents: list
     if stations.empty or hospitals.empty:
         raise ValueError("At least one emergency station and hospital are required")
     env = simpy.Environment()
-    resources = {row.facility_id: simpy.Resource(env, capacity=ambulances_per_station)
-                 for row in stations.itertuples()}
+    station_rows = list(stations.itertuples())
+    hospital_rows = list(hospitals.itertuples())
+    resources = {
+        row.facility_id: simpy.Resource(env, capacity=ambulances_per_station)
+        for row in station_rows
+    }
+
+    # Precompute shortest paths once per station/hospital instead of running
+    # Dijkstra repeatedly for every incident. This is critical for city graphs
+    # with several thousand mapped OSM junctions.
+    station_distances = {
+        row.facility_id: nx.single_source_dijkstra_path_length(
+            graph, int(row.node_id), weight="travel_min"
+        )
+        for row in station_rows
+    }
+    hospital_nodes = [int(row.node_id) for row in hospital_rows]
+    reverse_graph = graph.reverse(copy=False) if graph.is_directed() else graph
+    hospital_distances, hospital_paths = nx.multi_source_dijkstra(
+        reverse_graph, hospital_nodes, weight="travel_min"
+    )
+    hospitals_by_node = {int(row.node_id): row for row in hospital_rows}
+    hospital_return_distances = {
+        int(row.node_id): nx.single_source_dijkstra_path_length(
+            graph, int(row.node_id), weight="travel_min"
+        )
+        for row in hospital_rows
+    }
     results: list[dict] = []
 
     def process(incident: dict):
         yield env.timeout(max(0.0, incident["arrival_min"] - env.now))
         choices = []
-        for station in stations.itertuples():
-            travel = route_time(graph, int(station.node_id), incident["node_id"])
+        for station in station_rows:
+            travel = station_distances[station.facility_id].get(incident["node_id"])
             if travel is not None:
-                choices.append((travel, station))
+                choices.append((float(travel), station))
         if not choices:
             results.append({**incident, "station": None, "hospital": None, "queue_min": None,
                             "response_min": None, "status": "unreachable"})
@@ -51,23 +76,24 @@ def simulate_dispatch(graph: nx.Graph, facilities: pd.DataFrame, incidents: list
             yield request
             queue = env.now - queue_start
             yield env.timeout(outbound)
-            hospital_options = []
-            for hospital in hospitals.itertuples():
-                transfer = route_time(graph, incident["node_id"], int(hospital.node_id))
-                if transfer is not None:
-                    hospital_options.append((transfer, hospital))
-            if hospital_options:
-                transfer, hospital = min(hospital_options, key=lambda x: x[0])
-                yield env.timeout(transfer + 12.0)  # illustrative handover interval
-                return_time = route_time(graph, int(hospital.node_id), int(station.node_id))
+            transfer = hospital_distances.get(incident["node_id"])
+            hospital_path = hospital_paths.get(incident["node_id"])
+            if transfer is not None and hospital_path:
+                hospital = hospitals_by_node[int(hospital_path[0])]
+                yield env.timeout(float(transfer) + 12.0)  # illustrative handover interval
+                return_time = hospital_return_distances[int(hospital.node_id)].get(
+                    int(station.node_id)
+                )
                 if return_time is not None:
-                    yield env.timeout(return_time)
+                    yield env.timeout(float(return_time))
                 status, hospital_name = "served", hospital.name
             else:
                 yield env.timeout(12.0)
-                return_time = route_time(graph, incident["node_id"], int(station.node_id))
+                return_time = station_distances[station.facility_id].get(
+                    incident["node_id"]
+                )
                 if return_time is not None:
-                    yield env.timeout(return_time)
+                    yield env.timeout(float(return_time))
                 status, hospital_name = "hospital_unreachable", None
             results.append({**incident, "station": station.name, "hospital": hospital_name,
                             "queue_min": float(queue), "response_min": float(queue + outbound),
