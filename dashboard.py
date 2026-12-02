@@ -9,6 +9,7 @@ import streamlit as st
 from src.civicshield.analysis import run_analysis
 from src.civicshield.hazards import STRATEGIES
 from src.civicshield.visuals import city_network_3d_html, city_network_figure
+from src.civicshield.routing import route_path
 import streamlit.components.v1 as components
 
 
@@ -704,9 +705,36 @@ if page=="Digital twin":
         key="civicshield_map_mode",
     )
     if map_mode == "3D city view":
+        demo_route = None
+        served_routes = selected["dispatch"].query("status == 'served'")
+        for incident in served_routes.itertuples():
+            station = facilities[
+                (facilities["type"] == "emergency_station")
+                & (facilities["name"] == incident.station)
+            ]
+            hospital = facilities[
+                (facilities["type"] == "hospital")
+                & (facilities["name"] == incident.hospital)
+            ]
+            if station.empty or hospital.empty:
+                continue
+            station_node = int(station.iloc[0]["node_id"])
+            hospital_node = int(hospital.iloc[0]["node_id"])
+            incident_node = int(incident.node_id)
+            outbound_path = route_path(
+                selected["emergency_graph"], station_node, incident_node
+            )
+            transfer_path = route_path(
+                selected["emergency_graph"], incident_node, hospital_node
+            )
+            if outbound_path and transfer_path:
+                demo_route = outbound_path + transfer_path[1:]
+                break
+
         st.caption(
-            "Real OpenStreetMap streets and mapped buildings with Copernicus DEM terrain. "
-            "Dashed model roads, facilities and flood zones are synthetic CIVICSHIELD overlays."
+            "OpenStreetMap geographic context, 3D buildings and AWS terrain. "
+            "Coloured simulation roads, flood zones, facilities and the example response route "
+            "are overlays from the synthetic CIVICSHIELD model."
         )
         components.html(
             city_network_3d_html(
@@ -714,13 +742,23 @@ if page=="Digital twin":
                 facilities,
                 selected["edge_status"],
                 intensity_pct=intensity,
+                route=demo_route,
             ),
-            height=760,
+            height=790,
             scrolling=False,
         )
+        if demo_route:
+            st.caption(
+                "Purple route: illustrative station → incident → hospital path from the "
+                "selected synthetic emergency scenario; it is not a verified real-world route."
+            )
+        else:
+            st.caption(
+                "No served incident produced a continuous illustrative route in this scenario."
+            )
         st.caption(
-            "Map data: © OpenStreetMap contributors · Map tiles and 3D terrain: Maptoolkit "
-            "· Elevation model: Copernicus DEM. Simulation overlays are synthetic."
+            "Map data: © OpenStreetMap contributors · © OpenMapTiles · Terrain: Mapzen / AWS Open Data. "
+            "Simulation overlays are synthetic."
         )
     else:
         st.plotly_chart(
@@ -834,4 +872,4 @@ else:
         "Results are planning-support signals, not validated forecasts of real Nairobi flood impacts or guaranteed intervention effects."
     )
 st.markdown("---")
-st.caption("CIVICSHIELD v1.1.0 · OpenStreetMap + Maptoolkit 3D map · Synthetic resilience research demonstrator")
+st.caption("CIVICSHIELD v1.2.0 · OpenStreetMap 3D digital twin · Synthetic resilience research demonstrator")
