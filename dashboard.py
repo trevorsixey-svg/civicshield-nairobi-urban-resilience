@@ -631,8 +631,11 @@ with st.sidebar:
     st.caption("Road geometry is sourced from OpenStreetMap when available. Facilities, incidents and flood scenarios remain illustrative.")
     st.markdown("[GitHub repository ↗](https://github.com/trevorsixey-svg/civicshield-nairobi-urban-resilience)")
 
-@st.cache_data(show_spinner=False)
+@st.cache_resource(show_spinner=False)
 def cached_analysis(intensity_value, count_value, capacity_value):
+    # Analysis returns a large NetworkX graph plus scenario graphs and dispatch
+    # tables. Resource caching avoids repeatedly pickling/unpickling this bundle
+    # on every Streamlit rerun and shares the immutable result across sessions.
     return run_analysis(intensity_value,count_value,capacity_value)
 
 
@@ -646,7 +649,7 @@ def cached_sensitivity(intensities: tuple[int, ...], count: int, ambulance_capac
         frames.append(frame)
     return pd.concat(frames, ignore_index=True)
 
-with st.spinner("Loading the Nairobi road network and preparing resilience scenarios. The first load may take longer while OpenStreetMap data is retrieved..."):
+with st.spinner("Loading Nairobi roads and calculating the resilience scenario. The first cold start may take longer while OpenStreetMap data is retrieved..."):
     graph,facilities,incidents,comparison,details=cached_analysis(intensity,incident_count,ambulance_capacity)
 
 selected=details[strategy_key]
