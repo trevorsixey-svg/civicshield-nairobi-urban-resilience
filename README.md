@@ -11,11 +11,11 @@ An interactive, research-oriented urban resilience demonstrator that simulates s
 
 **[Open the CIVICSHIELD — Nairobi Urban Resilience Digital Twin public Streamlit application](https://civicshield-nairobi-urban-resilience-egjyu9p2qdovkbzmwnj7nq.streamlit.app/)**
 
-The public application now combines an OpenStreetMap-derived Nairobi basemap with Maptoolkit's open Street 3D style and Copernicus DEM terrain. The 3D map displays real mapped streets and building features as geographic context, while the CIVICSHIELD model roads, facilities, flood influence zones and incidents remain synthetic overlays. A 2D schematic view is retained as a fallback.
+The public application now combines an OpenStreetMap-derived Nairobi basemap with OpenFreeMap's Liberty vector style and AWS Open Data Terrarium elevation tiles. The 3D map displays real mapped streets and building features as geographic context, while the CIVICSHIELD model roads, facilities, flood influence zones and incidents remain synthetic overlays. A 2D schematic view is retained as a fallback.
 
 ## What the system demonstrates
 
-- An OpenStreetMap-derived Nairobi basemap with 3D building rendering and Copernicus DEM terrain relief, served through Maptoolkit's open map tiles.\n- A deterministic, 160-node synthetic urban road graph situated in Nairobi's approximate geographic extent, shown separately as a dashed simulation overlay.
+- An OpenStreetMap-derived Nairobi basemap with 3D building rendering and AWS Open Data Terrarium elevation tiles relief, served through OpenFreeMap's public vector map tiles.\n- A deterministic, 160-node synthetic urban road graph situated in Nairobi's approximate geographic extent, shown separately as a dashed simulation overlay.
 - Synthetic hospitals, emergency stations and critical infrastructure.
 - Spatially defined rainfall/flood scenarios and road-closure modelling.
 - NetworkX shortest-path routing with edge-specific travel-time costs.
@@ -56,7 +56,7 @@ Synthetic Nairobi network + facilities + incidents
 
 ## Technology stack
 
-Python 3.11+, Streamlit, NetworkX, SimPy, NumPy, Pandas, Plotly and MapLibre GL JS. The 3D map uses Maptoolkit's public open map tiles and OpenStreetMap-derived data without a Google Maps key. Map tiles are loaded in the browser; the simulation engine remains local to the app. The public tile service has no SLA, so the map is contextual visualisation only and must not be used for operational emergency dispatch or life-safety decisions.
+Python 3.11+, Streamlit, NetworkX, SimPy, NumPy, Pandas, Plotly and MapLibre GL JS. The 3D map uses OpenFreeMap's public vector map tiles and OpenStreetMap-derived data without a Google Maps key. Map tiles are loaded in the browser; the simulation engine remains local to the app. The public tile service has no SLA, so the map is contextual visualisation only and must not be used for operational emergency dispatch or life-safety decisions.
 
 ## Run locally
 
