@@ -297,7 +297,6 @@ def city_network_3d_html(
             if edge_geometry and len(edge_geometry) >= 2:
                 segment = [[float(x), float(y)] for x, y in edge_geometry]
                 start = [float(graph.nodes[previous]["lon"]), float(graph.nodes[previous]["lat"])]
-                end = [float(graph.nodes[node]["lon"]), float(graph.nodes[node]["lat"])]
                 if math.hypot(segment[0][0] - start[0], segment[0][1] - start[1]) > math.hypot(
                     segment[-1][0] - start[0], segment[-1][1] - start[1]
                 ):
