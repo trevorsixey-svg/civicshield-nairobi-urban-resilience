@@ -315,6 +315,7 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
 <div class="panel">
   <strong>CIVICSHIELD · 3D urban twin</strong>
   <span>OpenFreeMap / OpenStreetMap streets · 3D buildings · AWS terrain · synthetic overlays</span>
+  <span id="map-status" style="font-size:10px;color:#167d63">Connecting to open map tiles…</span>
 </div>
 <div class="controls">
   <button id="terrain">Terrain: ON</button>
@@ -362,6 +363,8 @@ function firstSymbolLayer(){
   return layer ? layer.id : undefined;
 }
 map.on('load',()=>{
+  const statusEl = document.getElementById('map-status');
+  if(statusEl) statusEl.textContent = 'Basemap loaded · 3D scene ready';
   // Open Terrarium DEM tiles provide global elevation without a proprietary key.
   map.addSource('civicshield-terrain-dem',{
     type:'raster-dem',
@@ -472,8 +475,16 @@ map.on('click','civicshield-facility-points',event=>{
 });
 map.on('mouseenter','civicshield-facility-points',()=>map.getCanvas().style.cursor='pointer');
 map.on('mouseleave','civicshield-facility-points',()=>map.getCanvas().style.cursor='');
+let mapErrorShown = false;
 map.on('error',event=>{
-  if(event.error) console.warn('CIVICSHIELD map resource:',event.error.message);
+  if(event.error){
+    console.warn('CIVICSHIELD map resource:',event.error.message);
+    if(!mapErrorShown){
+      mapErrorShown = true;
+      const statusEl = document.getElementById('map-status');
+      if(statusEl) statusEl.textContent = 'Map resource warning · check network access or refresh';
+    }
+  }
 });
 </script>
 </body>
