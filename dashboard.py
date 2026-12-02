@@ -8,7 +8,8 @@ import plotly.io as pio
 import streamlit as st
 from src.civicshield.analysis import run_analysis
 from src.civicshield.hazards import STRATEGIES
-from src.civicshield.visuals import city_network_figure
+from src.civicshield.visuals import city_network_3d_html, city_network_figure
+import streamlit.components.v1 as components
 
 
 # Branded Plotly template used by all analytical charts.
@@ -695,8 +696,41 @@ with st.sidebar:
 
 if page=="Digital twin":
     st.markdown(f"### Scenario: {STRATEGIES[strategy_key]}")
-    st.plotly_chart(city_network_figure(graph,facilities,selected["edge_status"]),use_container_width=True)
-    st.caption("Schematic coordinates are positioned within an approximate Nairobi geographic extent. Road geometry and facility locations are generated, not sourced from surveyed infrastructure.")
+    map_mode = st.radio(
+        "Map view",
+        ["3D city view", "2D schematic view"],
+        horizontal=True,
+        index=0,
+        key="civicshield_map_mode",
+    )
+    if map_mode == "3D city view":
+        st.caption(
+            "Real OpenStreetMap streets and mapped buildings with Copernicus DEM terrain. "
+            "Dashed model roads, facilities and flood zones are synthetic CIVICSHIELD overlays."
+        )
+        components.html(
+            city_network_3d_html(
+                graph,
+                facilities,
+                selected["edge_status"],
+                intensity_pct=intensity,
+            ),
+            height=760,
+            scrolling=False,
+        )
+        st.caption(
+            "Map data: © OpenStreetMap contributors · Map tiles and 3D terrain: Maptoolkit "
+            "· Elevation model: Copernicus DEM. Simulation overlays are synthetic."
+        )
+    else:
+        st.plotly_chart(
+            city_network_figure(graph, facilities, selected["edge_status"]),
+            use_container_width=True,
+        )
+        st.caption(
+            "Legacy 2D schematic view. Road geometry and facility locations are synthetic, "
+            "not surveyed infrastructure."
+        )
     a,b=st.columns(2)
     a.metric("Largest connected component",f"{selected_row['largest_component_pct']:.1f}%")
     b.metric("Critical facilities reachable within 20 min",f"{selected_row['critical_facilities_reachable_pct']:.1f}%")
@@ -800,4 +834,4 @@ else:
         "Results are planning-support signals, not validated forecasts of real Nairobi flood impacts or guaranteed intervention effects."
     )
 st.markdown("---")
-st.caption("CIVICSHIELD v1.0.0 · Synthetic research demonstrator · No paid cloud services or external map tiles required")
+st.caption("CIVICSHIELD v1.1.0 · OpenStreetMap + Maptoolkit 3D map · Synthetic resilience research demonstrator")
