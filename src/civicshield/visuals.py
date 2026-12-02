@@ -303,7 +303,9 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
 .disclaimer{margin-top:6px;padding-top:6px;border-top:1px solid #e2eaf2;color:#64758a;line-height:1.35}
 .maplibregl-popup-content{font:12px Inter,Arial,sans-serif;color:#26384d;border-radius:10px}
 .maplibregl-ctrl-attrib{font-size:10px}
-@media(max-width:600px){.panel{top:8px;left:8px;padding:8px}.controls{top:8px;right:8px}.controls button{padding:8px;font-size:11px}.legend{left:8px;bottom:26px}}
+.maptoolkit-logo{position:absolute;left:14px;top:82px;z-index:6;display:block;height:24px}
+.maptoolkit-logo img{height:24px;width:auto;display:block}
+@media(max-width:600px){.panel{top:8px;left:8px;padding:8px}.controls{top:8px;right:8px}.controls button{padding:8px;font-size:11px}.legend{left:8px;bottom:26px}.maptoolkit-logo{left:8px;top:76px}}
 </style>
 </head>
 <body>
@@ -325,9 +327,9 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
   <div class="legend-row"><span class="dot" style="background:#d18b24"></span> Synthetic critical facility</div>
   <div class="disclaimer">Flood influence zones, model roads and facilities are synthetic research overlays, not verified flood extents or operational infrastructure.</div>
 </div>
-<div style="position:absolute;z-index:5;right:10px;bottom:5px;padding:3px 6px;background:rgba(255,255,255,.88);border-radius:4px;font:10px Arial,sans-serif;color:#33465c">
-  © OpenStreetMap contributors · Maptoolkit · Copernicus DEM
-</div>
+<a class="maptoolkit-logo" href="https://www.maptoolkit.org/" target="_blank" rel="noopener" aria-label="Maptoolkit">
+  <img src="https://www.maptoolkit.org/assets/maptoolkit-attribution.png" alt="Maptoolkit">
+</a>
 <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
 <script>
 const roads = __ROAD_DATA__;
