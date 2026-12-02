@@ -20,7 +20,7 @@ def test_3d_map_contains_open_map_basemap_and_clear_attribution():
     assert "elevation-tiles-prod/terrarium" in html
     assert "Mapzen / AWS Terrain Tiles" in html
     assert "synthetic" in html.lower()
-    assert "civicshield-synthetic-roads" in html
+    assert "civicshield-road-network" in html
     assert "civicshield-synthetic-facilities" in html
     assert "civicshield-synthetic-flood" in html
 
