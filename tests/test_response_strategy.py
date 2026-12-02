@@ -33,9 +33,9 @@ def test_selected_strategy_evaluation_can_skip_other_scenarios():
         incidents,
         intensity=0.2,
         ambulances_per_station=1,
-        strategy_keys=("no_intervention",),
+        strategy_keys=("none",),
     )
 
-    assert comparison["strategy"].tolist() == ["no_intervention"]
-    assert list(details) == ["no_intervention"]
+    assert comparison["strategy"].tolist() == ["none"]
+    assert list(details) == ["none"]
 
