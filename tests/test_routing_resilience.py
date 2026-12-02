@@ -1,10 +1,10 @@
-from src.civicshield.city import build_city
+from src.civicshield.city import build_synthetic_city
 from src.civicshield.hazards import build_disrupted_graph
 from src.civicshield.resilience import calculate_resilience
 from src.civicshield.routing import route_path,route_time
 
 def test_route_exists_on_baseline_network():
-    graph,facilities=build_city()
+    graph,facilities=build_synthetic_city()
     hospitals=facilities[facilities.type=="hospital"]
     path=route_path(graph,0,int(hospitals.iloc[0].node_id))
     assert path is not None and path[0]==0
