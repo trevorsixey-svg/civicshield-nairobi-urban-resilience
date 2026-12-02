@@ -168,7 +168,7 @@ def build_city_from_osmnx_graph(
     if osm_graph.number_of_nodes() == 0 or osm_graph.number_of_edges() == 0:
         raise ValueError("OpenStreetMap returned an empty road graph")
 
-    graph = nx.Graph()
+    graph = nx.DiGraph()
     for node, data in osm_graph.nodes(data=True):
         graph.add_node(
             int(node),
@@ -178,8 +178,8 @@ def build_city_from_osmnx_graph(
             street_count=int(data.get("street_count", 0) or 0),
         )
 
-    # The current simulator uses undirected shortest paths. Collapse parallel and
-    # opposite-direction OSM edges by retaining the fastest mapped connection.
+    # Preserve OSM directionality so one-way streets are not accidentally routable
+    # in reverse. Collapse only parallel edges with the same directed endpoints.
     for u, v, _key, data in osm_graph.edges(keys=True, data=True):
         if u == v or u not in graph or v not in graph:
             continue
@@ -226,7 +226,7 @@ def build_city_from_osmnx_graph(
 
     if graph.number_of_nodes() == 0 or graph.number_of_edges() == 0:
         raise ValueError("OpenStreetMap graph could not be converted to routable roads")
-    largest_component = max(nx.connected_components(graph), key=len)
+    largest_component = max(nx.weakly_connected_components(graph), key=len)
     graph = graph.subgraph(largest_component).copy()
     graph.graph.update({
         "city": "Nairobi central area, Kenya",
