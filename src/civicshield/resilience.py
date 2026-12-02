@@ -35,11 +35,22 @@ def calculate_resilience(graph: nx.Graph, facilities: pd.DataFrame,
     )
     hospital_times = [hospital_distance.get(node) for node in graph.nodes]
     reachable = [value for value in hospital_times if value is not None]
-    station_access = []
-    for row in critical.itertuples():
-        times = [route_time(graph, int(station.node_id), int(row.node_id))
-                 for station in stations.itertuples()]
-        station_access.append(min((x for x in times if x is not None), default=None))
+    station_nodes = [
+        int(station.node_id)
+        for station in stations.itertuples()
+        if station.node_id in graph
+    ]
+    station_distances = (
+        nx.multi_source_dijkstra_path_length(
+            graph, station_nodes, weight="travel_min"
+        )
+        if station_nodes
+        else {}
+    )
+    station_access = [
+        station_distances.get(int(row.node_id))
+        for row in critical.itertuples()
+    ]
     critical_reachable = [x for x in station_access if x is not None and x <= 20.0]
     return {
         "nodes": node_count,
