@@ -181,6 +181,7 @@ def city_network_3d_html(
     facilities: pd.DataFrame,
     edge_status: pd.DataFrame,
     intensity_pct: int = 75,
+    route: list[int] | None = None,
 ) -> str:
     """Build an interactive MapLibre 3D map with real OSM basemap and synthetic overlays.
 
@@ -249,6 +250,26 @@ def city_network_3d_html(
         )
     facilities_geojson = {"type": "FeatureCollection", "features": facility_features}
 
+    route_coordinates = []
+    if route:
+        route_coordinates = [
+            [float(graph.nodes[node]["lon"]), float(graph.nodes[node]["lat"])]
+            for node in route
+            if node in graph
+        ]
+    route_geojson = {
+        "type": "FeatureCollection",
+        "features": (
+            [{
+                "type": "Feature",
+                "properties": {"label": "Illustrative model response route"},
+                "geometry": {"type": "LineString", "coordinates": route_coordinates},
+            }]
+            if len(route_coordinates) > 1
+            else []
+        ),
+    }
+
     coordinates = [
         [float(graph.nodes[node]["lon"]), float(graph.nodes[node]["lat"])]
         for node in graph.nodes
@@ -263,6 +284,7 @@ def city_network_3d_html(
     payloads = {
         "__ROAD_DATA__": json.dumps(roads_geojson, separators=(",", ":")),
         "__FACILITY_DATA__": json.dumps(facilities_geojson, separators=(",", ":")),
+        "__ROUTE_DATA__": json.dumps(route_geojson, separators=(",", ":")),
         "__FLOOD_DATA__": json.dumps(
             _flood_zone_geojson(intensity_pct), separators=(",", ":")
         ),
