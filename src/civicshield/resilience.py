@@ -3,7 +3,6 @@ from __future__ import annotations
 import networkx as nx
 import numpy as np
 import pandas as pd
-from src.civicshield.routing import route_time
 
 def calculate_resilience(graph: nx.Graph, facilities: pd.DataFrame,
                          hospital_threshold_min: float = 15.0) -> dict:
