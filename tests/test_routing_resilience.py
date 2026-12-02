@@ -11,7 +11,7 @@ def test_route_exists_on_baseline_network():
     assert route_time(graph,0,int(hospitals.iloc[0].node_id))>0
 
 def test_resilience_metrics_are_bounded():
-    graph,facilities=build_city()
+    graph,facilities=build_synthetic_city()
     disrupted,_=build_disrupted_graph(graph,.8)
     metrics=calculate_resilience(disrupted,facilities)
     assert 0<=metrics["largest_component_pct"]<=100
