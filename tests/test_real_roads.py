@@ -1,6 +1,9 @@
 import networkx as nx
+import pandas as pd
 
 from src.civicshield.city import build_city_from_osmnx_graph
+from src.civicshield.hazards import build_disrupted_graph
+from src.civicshield.visuals import city_network_3d_html
 
 
 def make_osm_graph():
@@ -59,3 +62,16 @@ def test_osmnx_conversion_keeps_curved_mapped_road_geometry():
     graph, _ = build_city_from_osmnx_graph(osm_graph)
 
     assert graph.edges[1, 2]["geometry"][1] == [36.8177, -1.2860]
+
+def test_real_osm_road_geometry_is_passed_into_the_3d_map():
+    graph, facilities = build_city_from_osmnx_graph(make_osm_graph())
+    _, edge_status = build_disrupted_graph(graph, 0.0)
+    html = city_network_3d_html(
+        graph, facilities, pd.DataFrame(edge_status), intensity_pct=0
+    )
+
+    assert '"source":"openstreetmap"' in html
+    assert "Nairobi test road 1" in html
+    assert "civicshield-road-network" in html
+    assert "Real OSM road geometry" in html
+
