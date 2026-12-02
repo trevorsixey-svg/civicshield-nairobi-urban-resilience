@@ -10,11 +10,13 @@ import pandas as pd
 
 CITY_CENTRE = (-1.286389, 36.817223)  # Nairobi CBD reference
 # A bounded central-Nairobi study area keeps public Overpass requests modest.
+# Compact central-Nairobi operating extent (about 4.4 km north-south).
+# A smaller first request reduces cold-start time and public Overpass load.
 CITY_BOUNDS = {
-    "north": -1.246389,
-    "south": -1.326389,
-    "east": 36.857223,
-    "west": 36.777223,
+    "north": -1.266389,
+    "south": -1.306389,
+    "east": 36.837223,
+    "west": 36.797223,
 }
 HOSPITALS = [
     ("Simulated Central Hospital", -1.2850, 36.8170),
@@ -248,7 +250,9 @@ def build_city(seed: int = 42) -> tuple[nx.Graph, pd.DataFrame]:
 
         ox.settings.use_cache = True
         ox.settings.log_console = False
-        ox.settings.timeout = 180
+        ox.settings.timeout = 45
+        ox.settings.requests_timeout = 30
+        ox.settings.overpass_rate_limit = True
         bbox = (
             CITY_BOUNDS["west"],
             CITY_BOUNDS["south"],
