@@ -1,8 +1,14 @@
-"""Plotly visualisations for the schematic city network."""
+"""Plotly and MapLibre visualisations for the CIVICSHIELD urban twin."""
 from __future__ import annotations
+
+import json
+import math
+
+import networkx as nx
 import pandas as pd
 import plotly.graph_objects as go
-import networkx as nx
+
+from src.civicshield.hazards import FLOOD_ZONES
 
 FACILITY_STYLE = {
     "hospital": ("#C0392B", "diamond", "Hospital"),
@@ -10,52 +16,431 @@ FACILITY_STYLE = {
     "critical": ("#D18B24", "star", "Critical facility"),
 }
 
-def city_network_figure(graph: nx.Graph, facilities: pd.DataFrame,
-                        edge_status: pd.DataFrame, route: list[int] | None = None) -> go.Figure:
-    """Render a self-contained schematic geographic network without external map tiles."""
+
+def city_network_figure(
+    graph: nx.Graph,
+    facilities: pd.DataFrame,
+    edge_status: pd.DataFrame,
+    route: list[int] | None = None,
+) -> go.Figure:
+    """Render the legacy 2D schematic network as a fallback view."""
     closed_pairs = set()
     if not edge_status.empty:
-        closed_pairs = {frozenset((int(row.u), int(row.v)))
-                        for row in edge_status.itertuples() if row.closed}
+        closed_pairs = {
+            frozenset((int(row.u), int(row.v)))
+            for row in edge_status.itertuples()
+            if row.closed
+        }
     open_x, open_y, closed_x, closed_y = [], [], [], []
     for u, v in graph.edges:
         a, b = graph.nodes[u], graph.nodes[v]
-        target_x, target_y = (closed_x, closed_y) if frozenset((u, v)) in closed_pairs else (open_x, open_y)
+        target_x, target_y = (
+            (closed_x, closed_y)
+            if frozenset((u, v)) in closed_pairs
+            else (open_x, open_y)
+        )
         target_x.extend([a["lon"], b["lon"], None])
         target_y.extend([a["lat"], b["lat"], None])
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=open_x, y=open_y, mode="lines", name="Open roads",
-                             line={"color":"#9BA9B8","width":1.5}, hoverinfo="skip"))
-    fig.add_trace(go.Scatter(x=closed_x, y=closed_y, mode="lines", name="Flood-affected closures",
-                             line={"color":"#D94F45","width":3}, hoverinfo="skip"))
+    fig.add_trace(
+        go.Scatter(
+            x=open_x,
+            y=open_y,
+            mode="lines",
+            name="Open roads",
+            line={"color": "#9BA9B8", "width": 1.5},
+            hoverinfo="skip",
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=closed_x,
+            y=closed_y,
+            mode="lines",
+            name="Flood-affected closures",
+            line={"color": "#D94F45", "width": 3},
+            hoverinfo="skip",
+        )
+    )
     node_x = [graph.nodes[n]["lon"] for n in graph.nodes]
     node_y = [graph.nodes[n]["lat"] for n in graph.nodes]
-    fig.add_trace(go.Scatter(x=node_x,y=node_y,mode="markers",name="Road junctions",
-                             marker={"size":4,"color":"#53677D"},hoverinfo="skip"))
+    fig.add_trace(
+        go.Scatter(
+            x=node_x,
+            y=node_y,
+            mode="markers",
+            name="Road junctions",
+            marker={"size": 4, "color": "#53677D"},
+            hoverinfo="skip",
+        )
+    )
     for kind, (colour, symbol, label) in FACILITY_STYLE.items():
-        subset=facilities[facilities["type"]==kind]
+        subset = facilities[facilities["type"] == kind]
         if subset.empty:
             continue
-        fig.add_trace(go.Scatter(
-            x=subset["lon"],y=subset["lat"],mode="markers+text",name=label,
-            text=subset["name"],textposition="top center",
-            marker={"size":13,"color":colour,"symbol":symbol,"line":{"width":1,"color":"white"}},
-            customdata=subset[["facility_id","node_id"]].to_numpy(),
-            hovertemplate="%{text}<br>ID: %{customdata[0]}<br>Node: %{customdata[1]}<extra></extra>",
-        ))
+        fig.add_trace(
+            go.Scatter(
+                x=subset["lon"],
+                y=subset["lat"],
+                mode="markers+text",
+                name=label,
+                text=subset["name"],
+                textposition="top center",
+                marker={
+                    "size": 13,
+                    "color": colour,
+                    "symbol": symbol,
+                    "line": {"width": 1, "color": "white"},
+                },
+                customdata=subset[["facility_id", "node_id"]].to_numpy(),
+                hovertemplate=(
+                    "%{text}<br>ID: %{customdata[0]}<br>"
+                    "Node: %{customdata[1]}<extra></extra>"
+                ),
+            )
+        )
     if route:
-        route_x=[graph.nodes[n]["lon"] for n in route]
-        route_y=[graph.nodes[n]["lat"] for n in route]
-        fig.add_trace(go.Scatter(x=route_x,y=route_y,mode="lines+markers",name="Example response route",
-                                 line={"color":"#7B4AB5","width":4},marker={"size":5}))
+        route_x = [graph.nodes[n]["lon"] for n in route]
+        route_y = [graph.nodes[n]["lat"] for n in route]
+        fig.add_trace(
+            go.Scatter(
+                x=route_x,
+                y=route_y,
+                mode="lines+markers",
+                name="Example response route",
+                line={"color": "#7B4AB5", "width": 4},
+                marker={"size": 5},
+            )
+        )
     fig.update_layout(
-        title={"text":"Nairobi schematic road network — synthetic geography",
-               "x":0.01,"xanchor":"left","y":0.99,"yanchor":"top"},
-        template="plotly_white",height=660,margin={"l":10,"r":10,"t":145,"b":10},
-        legend={"orientation":"h","yanchor":"bottom","y":0.88,"x":0,
-                "font":{"size":11},"bgcolor":"rgba(255,255,255,0.92)"},
-        paper_bgcolor="white",plot_bgcolor="white",
-        xaxis={"title":"Longitude (approximate reference coordinates)","scaleanchor":"y","showgrid":True,"gridcolor":"#E8EDF2"},
-        yaxis={"title":"Latitude (approximate reference coordinates)","showgrid":True,"gridcolor":"#E8EDF2"},
+        title={
+            "text": "Nairobi schematic road network — synthetic geography",
+            "x": 0.01,
+            "xanchor": "left",
+            "y": 0.99,
+            "yanchor": "top",
+        },
+        template="plotly_white",
+        height=660,
+        margin={"l": 10, "r": 10, "t": 145, "b": 10},
+        legend={
+            "orientation": "h",
+            "yanchor": "bottom",
+            "y": 0.88,
+            "x": 0,
+            "font": {"size": 11},
+            "bgcolor": "rgba(255,255,255,0.92)",
+        },
+        paper_bgcolor="white",
+        plot_bgcolor="white",
+        xaxis={
+            "title": "Longitude (approximate reference coordinates)",
+            "scaleanchor": "y",
+            "showgrid": True,
+            "gridcolor": "#E8EDF2",
+        },
+        yaxis={
+            "title": "Latitude (approximate reference coordinates)",
+            "showgrid": True,
+            "gridcolor": "#E8EDF2",
+        },
     )
     return fig
+
+
+def _flood_zone_geojson(intensity_pct: int) -> dict:
+    """Create illustrative circular flood influence zones, not observed flood extents."""
+    features = []
+    severity = max(0.0, min(1.0, float(intensity_pct) / 100.0))
+    for zone in FLOOD_ZONES:
+        lat_radius = float(zone["radius_km"]) / 110.57
+        lon_radius = float(zone["radius_km"]) / (
+            111.32 * math.cos(math.radians(float(zone["lat"])))
+        )
+        ring = []
+        for step in range(49):
+            angle = 2 * math.pi * step / 48
+            ring.append(
+                [
+                    float(zone["lon"]) + lon_radius * math.cos(angle),
+                    float(zone["lat"]) + lat_radius * math.sin(angle),
+                ]
+            )
+        features.append(
+            {
+                "type": "Feature",
+                "properties": {"name": zone["name"], "severity": severity},
+                "geometry": {"type": "Polygon", "coordinates": [ring]},
+            }
+        )
+    return {"type": "FeatureCollection", "features": features}
+
+
+def city_network_3d_html(
+    graph: nx.Graph,
+    facilities: pd.DataFrame,
+    edge_status: pd.DataFrame,
+    intensity_pct: int = 75,
+) -> str:
+    """Build an interactive MapLibre 3D map with real OSM basemap and synthetic overlays.
+
+    The basemap uses Maptoolkit's open Street 3D style (OpenStreetMap data and
+    Copernicus DEM terrain). Simulation roads, facilities and flood influence
+    zones remain explicitly synthetic and are never presented as surveyed assets.
+    """
+    status_lookup = {}
+    if not edge_status.empty:
+        for row in edge_status.itertuples():
+            status_lookup[frozenset((int(row.u), int(row.v)))] = {
+                "closed": bool(row.closed),
+                "severity": float(row.severity),
+                "emergency_access": bool(row.emergency_access),
+                "road_class": str(row.road_class),
+            }
+
+    road_features = []
+    for u, v in graph.edges:
+        a, b = graph.nodes[u], graph.nodes[v]
+        status = status_lookup.get(
+            frozenset((int(u), int(v))),
+            {
+                "closed": False,
+                "severity": 0.0,
+                "emergency_access": False,
+                "road_class": "local",
+            },
+        )
+        road_features.append(
+            {
+                "type": "Feature",
+                "properties": {
+                    "from_node": int(u),
+                    "to_node": int(v),
+                    **status,
+                },
+                "geometry": {
+                    "type": "LineString",
+                    "coordinates": [
+                        [float(a["lon"]), float(a["lat"])],
+                        [float(b["lon"]), float(b["lat"])],
+                    ],
+                },
+            }
+        )
+    roads_geojson = {"type": "FeatureCollection", "features": road_features}
+
+    facility_features = []
+    for row in facilities.itertuples():
+        facility_features.append(
+            {
+                "type": "Feature",
+                "properties": {
+                    "facility_id": str(row.facility_id),
+                    "name": str(row.name),
+                    "facility_type": str(row.type),
+                    "category": str(row.category),
+                    "node_id": int(row.node_id),
+                },
+                "geometry": {
+                    "type": "Point",
+                    "coordinates": [float(row.lon), float(row.lat)],
+                },
+            }
+        )
+    facilities_geojson = {"type": "FeatureCollection", "features": facility_features}
+
+    coordinates = [
+        [float(graph.nodes[node]["lon"]), float(graph.nodes[node]["lat"])]
+        for node in graph.nodes
+    ]
+    min_lon = min(point[0] for point in coordinates)
+    max_lon = max(point[0] for point in coordinates)
+    min_lat = min(point[1] for point in coordinates)
+    max_lat = max(point[1] for point in coordinates)
+    centre_lon = (min_lon + max_lon) / 2
+    centre_lat = (min_lat + max_lat) / 2
+
+    payloads = {
+        "__ROAD_DATA__": json.dumps(roads_geojson, separators=(",", ":")),
+        "__FACILITY_DATA__": json.dumps(facilities_geojson, separators=(",", ":")),
+        "__FLOOD_DATA__": json.dumps(
+            _flood_zone_geojson(intensity_pct), separators=(",", ":")
+        ),
+        "__CENTRE_LON__": str(centre_lon),
+        "__CENTRE_LAT__": str(centre_lat),
+        "__MIN_LON__": str(min_lon),
+        "__MIN_LAT__": str(min_lat),
+        "__MAX_LON__": str(max_lon),
+        "__MAX_LAT__": str(max_lat),
+    }
+
+    html = r"""
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+html,body,#map{width:100%;height:100%;margin:0;padding:0;overflow:hidden}
+body{font-family:Inter,Arial,sans-serif;background:#eaf0f5}
+#map{position:absolute;inset:0}
+.panel{position:absolute;z-index:5;top:14px;left:14px;max-width:min(340px,calc(100% - 90px));
+background:rgba(255,255,255,.96);border:1px solid #d9e4ef;border-radius:13px;
+padding:10px 12px;box-shadow:0 6px 22px rgba(20,45,70,.15);color:#20364d}
+.panel strong{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#123b70}
+.panel span{display:block;margin-top:4px;font-size:11px;line-height:1.4;color:#53657a}
+.controls{position:absolute;z-index:5;right:14px;top:14px;display:flex;flex-direction:column;gap:7px}
+.controls button{border:1px solid #d4e0eb;border-radius:9px;background:#fff;color:#183b60;
+padding:9px 11px;font-size:12px;font-weight:700;box-shadow:0 4px 13px rgba(20,45,70,.12);cursor:pointer}
+.controls button:hover{background:#edf5ff}
+.legend{position:absolute;z-index:5;left:14px;bottom:30px;background:rgba(255,255,255,.96);
+border:1px solid #d9e4ef;border-radius:11px;padding:9px 11px;color:#33465c;
+font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
+.legend-row{display:flex;align-items:center;gap:7px;margin:4px 0}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 9px}
+.line{width:20px;height:0;border-top:3px dashed #00a8a8;display:inline-block}
+.disclaimer{margin-top:6px;padding-top:6px;border-top:1px solid #e2eaf2;color:#64758a;line-height:1.35}
+.maplibregl-popup-content{font:12px Inter,Arial,sans-serif;color:#26384d;border-radius:10px}
+.maplibregl-ctrl-attrib{font-size:10px}
+@media(max-width:600px){.panel{top:8px;left:8px;padding:8px}.controls{top:8px;right:8px}.controls button{padding:8px;font-size:11px}.legend{left:8px;bottom:26px}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="panel">
+  <strong>CIVICSHIELD · 3D urban twin</strong>
+  <span>OpenStreetMap streets · Copernicus DEM terrain · synthetic scenario overlays</span>
+</div>
+<div class="controls">
+  <button id="terrain">Terrain: ON</button>
+  <button id="buildings">Buildings: ON</button>
+  <button id="reset">Reset camera</button>
+</div>
+<div class="legend">
+  <div class="legend-row"><span class="line"></span> Synthetic model road network</div>
+  <div class="legend-row"><span class="dot" style="background:#d94f45"></span> Simulated closed road</div>
+  <div class="legend-row"><span class="dot" style="background:#c0392b"></span> Synthetic hospital</div>
+  <div class="legend-row"><span class="dot" style="background:#167d83"></span> Synthetic emergency station</div>
+  <div class="legend-row"><span class="dot" style="background:#d18b24"></span> Synthetic critical facility</div>
+  <div class="disclaimer">Flood influence zones, model roads and facilities are synthetic research overlays, not verified flood extents or operational infrastructure.</div>
+</div>
+<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+<script>
+const roads = __ROAD_DATA__;
+const facilities = __FACILITY_DATA__;
+const floodZones = __FLOOD_DATA__;
+const centre = [__CENTRE_LON__, __CENTRE_LAT__];
+const bounds = [[__MIN_LON__, __MIN_LAT__],[__MAX_LON__, __MAX_LAT__]];
+const styleUrl = 'https://styles.maptoolkit.org/street-3d.json';
+const map = new maplibregl.Map({
+  container:'map',
+  style:styleUrl,
+  center:centre,
+  zoom:14.1,
+  pitch:64,
+  bearing:-18,
+  maxPitch:82,
+  attributionControl:{compact:false}
+});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+map.addControl(new maplibregl.ScaleControl({maxWidth:110,unit:'metric'}),'bottom-right');
+let terrainOn = true;
+let buildingsOn = true;
+let buildingLayerIds = [];
+function firstSymbolLayer(){
+  const layer = map.getStyle().layers.find(item => item.type === 'symbol');
+  return layer ? layer.id : undefined;
+}
+map.on('load',()=>{
+  map.addSource('civicshield-synthetic-roads',{type:'geojson',data:roads});
+  map.addSource('civicshield-synthetic-facilities',{type:'geojson',data:facilities});
+  map.addSource('civicshield-synthetic-flood',{type:'geojson',data:floodZones});
+  const before = firstSymbolLayer();
+
+  map.addLayer({
+    id:'civicshield-flood-zones',type:'fill',source:'civicshield-synthetic-flood',
+    paint:{
+      'fill-color':['interpolate',['linear'],['get','severity'],0,'#f5c46b',0.5,'#ef8b49',1,'#d94f45'],
+      'fill-opacity':0.19,
+      'fill-outline-color':'#d47b45'
+    }
+  },before);
+
+  map.addLayer({
+    id:'civicshield-model-roads-open',type:'line',source:'civicshield-synthetic-roads',
+    filter:['all',['==',['get','closed'],false],['==',['get','emergency_access'],false]],
+    paint:{'line-color':'#00a8a8','line-width':2.8,'line-opacity':0.88,'line-dasharray':[1.3,1.1]}
+  },before);
+
+  map.addLayer({
+    id:'civicshield-model-roads-emergency',type:'line',source:'civicshield-synthetic-roads',
+    filter:['==',['get','emergency_access'],true],
+    paint:{'line-color':'#8b5cf6','line-width':4,'line-opacity':0.98}
+  },before);
+
+  map.addLayer({
+    id:'civicshield-model-roads-closed',type:'line',source:'civicshield-synthetic-roads',
+    filter:['==',['get','closed'],true],
+    paint:{'line-color':'#d94f45','line-width':4,'line-opacity':0.98,'line-dasharray':[1.2,0.8]}
+  },before);
+
+  map.addLayer({
+    id:'civicshield-facility-points',type:'circle',source:'civicshield-synthetic-facilities',
+    paint:{
+      'circle-radius':['interpolate',['linear'],['zoom'],11,5,15,9,17,12],
+      'circle-color':['match',['get','facility_type'],
+        'hospital','#c0392b','emergency_station','#167d83','#d18b24'],
+      'circle-stroke-color':'#ffffff','circle-stroke-width':2
+    }
+  },before);
+
+  map.addLayer({
+    id:'civicshield-facility-labels',type:'symbol',source:'civicshield-synthetic-facilities',
+    minzoom:13,
+    layout:{'text-field':['get','name'],'text-size':11,'text-offset':[0,1.2],'text-anchor':'top',
+      'text-allow-overlap':false},
+    paint:{'text-color':'#20364d','text-halo-color':'#ffffff','text-halo-width':1.5}
+  });
+
+  buildingLayerIds = map.getStyle().layers
+    .filter(layer => layer.type === 'fill-extrusion')
+    .map(layer => layer.id);
+  map.fitBounds(bounds,{padding:{top:95,bottom:115,left:55,right:65},maxZoom:15.2,duration:900});
+});
+
+document.getElementById('terrain').addEventListener('click',()=>{
+  terrainOn = !terrainOn;
+  map.setTerrain(terrainOn ? {source:'rgb-tiles',exaggeration:1} : null);
+  document.getElementById('terrain').textContent = 'Terrain: ' + (terrainOn ? 'ON' : 'OFF');
+});
+document.getElementById('buildings').addEventListener('click',()=>{
+  buildingsOn = !buildingsOn;
+  buildingLayerIds.forEach(id=>map.setLayoutProperty(id,'visibility',buildingsOn?'visible':'none'));
+  document.getElementById('buildings').textContent = 'Buildings: ' + (buildingsOn ? 'ON' : 'OFF');
+});
+document.getElementById('reset').addEventListener('click',()=>{
+  map.fitBounds(bounds,{padding:{top:95,bottom:115,left:55,right:65},maxZoom:15.2,duration:700});
+  map.setPitch(64);
+  map.setBearing(-18);
+});
+map.on('click','civicshield-facility-points',event=>{
+  const p=event.features[0].properties;
+  new maplibregl.Popup({closeButton:true})
+    .setLngLat(event.lngLat)
+    .setHTML('<strong>'+String(p.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</strong><br>'+
+      'Type: '+String(p.facility_type)+'<br>ID: '+String(p.facility_id)+'<br>Model node: '+String(p.node_id))
+    .addTo(map);
+});
+map.on('mouseenter','civicshield-facility-points',()=>map.getCanvas().style.cursor='pointer');
+map.on('mouseleave','civicshield-facility-points',()=>map.getCanvas().style.cursor='');
+map.on('error',event=>{
+  if(event.error) console.warn('CIVICSHIELD map resource:',event.error.message);
+});
+</script>
+</body>
+</html>
+"""
+    for placeholder, value in payloads.items():
+        html = html.replace(placeholder, value)
+    return html
