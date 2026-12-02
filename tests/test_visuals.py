@@ -1,0 +1,36 @@
+import pandas as pd
+
+from src.civicshield.city import build_city
+from src.civicshield.hazards import build_disrupted_graph
+from src.civicshield.visuals import city_network_3d_html, city_network_figure
+
+
+def test_3d_map_contains_open_map_basemap_and_clear_attribution():
+    graph, facilities = build_city()
+    _, status = build_disrupted_graph(graph, 0.75)
+    html = city_network_3d_html(graph, facilities, pd.DataFrame(status), intensity_pct=75)
+
+    assert "styles.maptoolkit.org/street-3d.json" in html
+    assert "© OpenStreetMap contributors" in html
+    assert "Copernicus DEM" in html
+    assert "synthetic" in html.lower()
+    assert "civicshield-synthetic-roads" in html
+    assert "civicshield-synthetic-facilities" in html
+    assert "civicshield-synthetic-flood" in html
+
+
+def test_3d_map_includes_all_model_roads_and_facilities():
+    graph, facilities = build_city()
+    _, status = build_disrupted_graph(graph, 0.75)
+    html = city_network_3d_html(graph, facilities, pd.DataFrame(status), intensity_pct=75)
+
+    assert html.count('"from_node"') == graph.number_of_edges()
+    assert html.count('"facility_type"') == len(facilities)
+
+
+def test_2d_fallback_remains_available():
+    graph, facilities = build_city()
+    _, status = build_disrupted_graph(graph, 0.75)
+    figure = city_network_figure(graph, facilities, pd.DataFrame(status))
+
+    assert len(figure.data) >= 4
