@@ -325,6 +325,9 @@ font-size:11px;box-shadow:0 4px 14px rgba(20,45,70,.12);max-width:300px}
   <div class="legend-row"><span class="dot" style="background:#d18b24"></span> Synthetic critical facility</div>
   <div class="disclaimer">Flood influence zones, model roads and facilities are synthetic research overlays, not verified flood extents or operational infrastructure.</div>
 </div>
+<div style="position:absolute;z-index:5;right:10px;bottom:5px;padding:3px 6px;background:rgba(255,255,255,.88);border-radius:4px;font:10px Arial,sans-serif;color:#33465c">
+  © OpenStreetMap contributors · Maptoolkit · Copernicus DEM
+</div>
 <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
 <script>
 const roads = __ROAD_DATA__;
