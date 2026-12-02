@@ -213,7 +213,12 @@ def city_network_3d_html(
             }
 
     road_features = []
+    visualized_pairs = set()
     for u, v in graph.edges:
+        physical_pair = frozenset((int(u), int(v)))
+        if physical_pair in visualized_pairs:
+            continue
+        visualized_pairs.add(physical_pair)
         a, b = graph.nodes[u], graph.nodes[v]
         status = status_lookup.get(
             frozenset((int(u), int(v))),
@@ -467,7 +472,7 @@ map.on('load',()=>{
     const sourceLabel = roads.features.length
       ? (roads.features[0].properties.source === 'openstreetmap' ? 'Real OSM road geometry' : 'Synthetic fallback geometry')
       : 'No road features';
-    networkSummary.textContent = sourceLabel + ' · ' + roads.features.length.toLocaleString() + ' road segments';
+    networkSummary.textContent = sourceLabel + ' · ' + roads.features.length.toLocaleString() + ' mapped road segments';
   }
   // Open Terrarium DEM tiles provide global elevation without a proprietary key.
   map.addSource('civicshield-terrain-dem',{
