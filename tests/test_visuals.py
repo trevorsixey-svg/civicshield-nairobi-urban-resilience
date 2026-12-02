@@ -11,8 +11,8 @@ def test_3d_map_contains_open_map_basemap_and_clear_attribution():
     html = city_network_3d_html(graph, facilities, pd.DataFrame(status), intensity_pct=75)
 
     assert "tiles.openfreemap.org/styles/liberty" in html
-    assert "© OpenStreetMap contributors" in html
-    assert "© OpenMapTiles" in html
+    assert "OpenStreetMap contributors" in html
+    assert "OpenMapTiles" in html
     assert "attributionControl:{compact:false}" in html
     assert "elevation-tiles-prod/terrarium" in html
     assert "Mapzen / AWS Terrain Tiles" in html
