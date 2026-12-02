@@ -279,7 +279,7 @@ h1,h2,h3,h4,[data-testid="stMarkdownContainer"] h1,[data-testid="stMarkdownConta
   background:radial-gradient(circle at 88% 18%,rgba(244,166,42,.22),transparent 24%),linear-gradient(118deg,#123B70 0%,#1D5794 66%,#2878D0 115%)!important;
   box-shadow:0 18px 42px rgba(18,59,112,.15)!important;
 }
-.hero .eyebrow{color:#F8D99F!important;font-weight:800!important;letter-spacing:.16em!important}
+.hero .eyebrow{display:block!important;position:relative!important;z-index:1!important;margin:0 0 1rem!important;padding-top:.2rem!important;font-size:.68rem!important;line-height:1.45!important;color:#F8D99F!important;font-weight:800!important;letter-spacing:.16em!important}
 .hero h1{font-family:"Manrope","DM Sans",sans-serif!important;color:#FFFFFF!important;letter-spacing:-.045em!important;line-height:1.08!important}
 .hero p{color:#E5EFFA!important;line-height:1.68!important}
 .hero .chips span,.hero .hero-chip{border-color:rgba(255,255,255,.25)!important;background:rgba(255,255,255,.09)!important;backdrop-filter:blur(10px)}
@@ -669,7 +669,7 @@ st.markdown(
 
 st.markdown("""
 <section class="hero">
-<div>GEOSPATIAL COMPUTING · DISASTER SIMULATION · RESILIENCE OPTIMISATION</div>
+<div class="eyebrow">GEOSPATIAL COMPUTING · DISASTER SIMULATION · RESILIENCE OPTIMISATION</div>
 <h1>CIVICSHIELD<br>Nairobi Urban Resilience Digital Twin</h1>
 <p>Explore synthetic infrastructure disruption, essential-facility accessibility and emergency-response strategies in an interactive research environment.</p>
 </section>
