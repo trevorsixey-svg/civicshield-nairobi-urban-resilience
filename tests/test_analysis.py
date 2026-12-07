@@ -14,13 +14,11 @@ def test_analysis_orchestrates_city_incidents_and_strategy_evaluation(monkeypatc
     calls = {}
 
     monkeypatch.setattr(analysis, "build_city", lambda: (graph, facilities))
-    monkeypatch.setattr(
-        analysis,
-        "generate_incidents",
-        lambda supplied_graph, count, seed: calls.setdefault(
-            "incidents", (supplied_graph, count, seed)
-        ) or incidents,
-    )
+    def make_incidents(supplied_graph, count, seed):
+        calls["incidents"] = (supplied_graph, count, seed)
+        return incidents
+
+    monkeypatch.setattr(analysis, "generate_incidents", make_incidents)
 
     def evaluate(
         supplied_graph, supplied_facilities, supplied_incidents, intensity,
@@ -42,7 +40,11 @@ def test_analysis_orchestrates_city_incidents_and_strategy_evaluation(monkeypatc
         strategy_keys=("baseline",),
     )
 
-    assert result == (graph, facilities, incidents, comparison, details)
+    assert result[0] is graph
+    assert result[1] is facilities
+    assert result[2] is incidents
+    assert result[3] is comparison
+    assert result[4] is details
     assert calls["incidents"] == (graph, 5, 17)
     assert calls["evaluation"] == (
         graph, facilities, incidents, 0.6, 3, ("baseline",)
